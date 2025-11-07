@@ -55,7 +55,8 @@ onMounted(() => {
           <button class="btn7" :class="{'active': isBtn7Active}"
           @click="handleBtnClick(7)">
             <span class="text_">系统管理</span>
-          </button></div>
+          </button>
+        </div>
       </div>
       <div class="contend">
         <!-- 左侧信息栏 -->
@@ -73,9 +74,12 @@ onMounted(() => {
         </div>
          <!-- 初始化地图 -->
       <div class="map-container">
-        
          <MapMost/>
       </div>
+        <!-- 导航栏-->
+         <div class="zhizhen-container" :class="{'expanded':showRIGHT}">
+          <img src="/public/textures/zhizhen.png" class="zhizhen"/>
+        </div>
         <!-- 右侧信息栏 -->
          <img v-if="showBtn3" src="/public/textures/bg1.png"
               alt="回收信息栏"
@@ -187,6 +191,21 @@ onMounted(() => {
   width: 100%;
   position: absolute;
   z-index: 1;
+}
+.zhizhen-container{
+  position: fixed;
+  top: 70px;
+  right: 10px;
+  transition: all 0.3s ease;
+  z-index: 30;
+}
+.zhizhen-container.expanded{
+  right: 280px;
+  top:70px;
+}
+.zhizhen{
+  height: 120px;
+  width: 60px;
 }
 .right{
   height: 93%;
