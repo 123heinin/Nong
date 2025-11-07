@@ -2,7 +2,8 @@
 import MapMost from './components/MapMost.vue' 
 import { setupButtonInteractions } from '../src/code/demo.js'
 
-import { onMounted,ref } from 'vue'
+
+import { onMounted,onUnmounted,ref } from 'vue'
 const showRIGHT = ref(true)
 const showBtn3 = ref(true)
 
@@ -36,6 +37,39 @@ const handleBtnClick = (btnNumber) => {
 onMounted(() => {
   setupButtonInteractions()
 })
+// 定义响应式变量存储时间和日期
+const currentTime = ref('');
+const currentDate = ref('');
+let timer = null;
+// 格式化时间函数
+const formatTime = () => {
+  const now = new Date();
+  // 格式化时间：小时(两位)：分钟(两位)
+  const hours = String(now.getHours()).padStart(2, '0');
+  const minutes = String(now.getMinutes()).padStart(2, '0');
+  const seconds = String(now.getSeconds()).padStart(2, '0');
+  currentTime.value = `${hours}：${minutes}：${seconds}`;
+  
+  // 格式化日期：年/月/日
+  const year = now.getFullYear();
+  const month = String(now.getMonth() + 1).padStart(2, '0');
+  const day = String(now.getDate()).padStart(2, '0');
+  currentDate.value = `${year}/${month}/${day}`;
+};
+
+onMounted(() => {
+  // 初始化时间显示
+  formatTime();
+  // 设置定时器，每分钟更新一次
+  timer = setInterval(formatTime, 1000);
+});
+
+onUnmounted(() => {
+  // 组件卸载时清除定时器
+  if (timer) {
+    clearInterval(timer);
+  }
+});
 </script>
 
 <template>
@@ -56,6 +90,11 @@ onMounted(() => {
           @click="handleBtnClick(7)">
             <span class="text_">系统管理</span>
           </button>
+          <div class="dateTime">
+            <div class="time">{{currentTime}}</div>
+            <div class="date">{{currentDate}}</div>
+          </div>
+          
         </div>
       </div>
       <div class="contend">
@@ -72,6 +111,7 @@ onMounted(() => {
           </button>
         </div>       
         </div>
+        <div></div>
          <!-- 初始化地图 -->
       <div class="map-container">
          <MapMost/>
@@ -100,11 +140,27 @@ onMounted(() => {
   width: 100%;
   height: 100%;
 }
+
 .head{
   height: 7%;
   width: 100%;
   position: relative;
   z-index: 10;
+}
+.dateTime{
+  position:absolute;
+  right:0%;
+  top:20%;
+  transform: translate(-30%);
+  text-align: right;
+  color: #fff;
+  
+}
+.time{
+font-size: 16px;
+}
+.date{
+font-size: 15px;
 }
 .head .nav{
   height: 100%;
@@ -195,7 +251,7 @@ onMounted(() => {
 .zhizhen-container{
   position: fixed;
   top: 70px;
-  right: 10px;
+  right: 4px;
   transition: all 0.3s ease;
   z-index: 30;
 }
