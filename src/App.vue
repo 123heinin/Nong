@@ -14,6 +14,25 @@ const toLeft=()=>{
   showRIGHT.value=true
   showBtn3.value=true
 }
+
+const isBtn5Active = ref(false)
+const isBtn6Active = ref(false)
+const isBtn7Active = ref(false)
+const handleBtnClick = (btnNumber) => {
+  if (btnNumber === 5) {
+    isBtn5Active.value = !isBtn5Active.value
+    isBtn6Active.value = false
+    isBtn7Active.value = false
+  } else if (btnNumber === 6) {
+    isBtn6Active.value = !isBtn6Active.value
+    isBtn5Active.value = false
+    isBtn7Active.value = false
+  } else if (btnNumber === 7) {
+    isBtn7Active.value = !isBtn7Active.value
+    isBtn5Active.value = false
+    isBtn6Active.value = false
+  }
+}
 onMounted(() => {
   setupButtonInteractions()
 })
@@ -25,9 +44,18 @@ onMounted(() => {
       <div class="head">
         
         <div class="nav">
-          <button>一张图</button>
-          <button>业务管理</button>
-          <button>系统管理</button></div>
+          <button class="btn5" :class="{'active': isBtn5Active}"
+          @click="handleBtnClick(5)">
+            <span class="text_">一张图</span>
+          </button>
+          <button class="btn6" :class="{'active': isBtn6Active}"
+          @click="handleBtnClick(6)">
+            <span class="text_">业务管理</span>
+          </button>
+          <button class="btn7" :class="{'active': isBtn7Active}"
+          @click="handleBtnClick(7)">
+            <span class="text_">系统管理</span>
+          </button></div>
       </div>
       <div class="contend">
         <!-- 左侧信息栏 -->
@@ -45,6 +73,7 @@ onMounted(() => {
         </div>
          <!-- 初始化地图 -->
       <div class="map-container">
+        
          <MapMost/>
       </div>
         <!-- 右侧信息栏 -->
@@ -78,6 +107,24 @@ onMounted(() => {
   width: 100%;
   background: url('/public/textures/nav.png') no-repeat;
   background-size: cover;
+}
+.btn5,.btn6,.btn7{
+  height:100%;
+  width: 10%;
+  margin-top: 5px;
+  background: transparent;
+  border: none;
+}
+.btn5.active,.btn6.active,.btn7.active{
+  background-image: url(/public/textures/bg3.png);
+  background-size: cover;
+  background-repeat: no-repeat;
+  background-position: center;
+}
+.text_{
+  font-size: 24px;
+  color: #fff;
+  
 }
 .left{
   height: 93%;
