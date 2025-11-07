@@ -2,7 +2,18 @@
 import MapMost from './components/MapMost.vue' 
 import { setupButtonInteractions } from '../src/code/demo.js'
 
-import { onMounted } from 'vue'
+import { onMounted,ref } from 'vue'
+const showRIGHT = ref(true)
+const showBtn3 = ref(true)
+
+const toRight=()=>{
+  showRIGHT.value=false
+  showBtn3.value=false
+}
+const toLeft=()=>{
+  showRIGHT.value=true
+  showBtn3.value=true
+}
 onMounted(() => {
   setupButtonInteractions()
 })
@@ -12,7 +23,11 @@ onMounted(() => {
     <div class="container">   
       <!-- 导航栏 -->
       <div class="head">
-        <div class="nav"></div>
+        
+        <div class="nav">
+          <button>一张图</button>
+          <button>业务管理</button>
+          <button>系统管理</button></div>
       </div>
       <div class="contend">
         <!-- 左侧信息栏 -->
@@ -33,7 +48,15 @@ onMounted(() => {
          <MapMost/>
       </div>
         <!-- 右侧信息栏 -->
-        <div class="right"></div>
+         <img v-if="showBtn3" src="/public/textures/bg1.png"
+              alt="回收信息栏"
+              class="btn3" 
+              @click="toRight"></img>
+          <img v-else src="/public/textures/bg2.png"
+              alt="展开信息栏"
+              class="btn4" 
+              @click="toLeft"></img>
+        <div class="right" v-if="showRIGHT"></div>
       </div>
     </div>
     
@@ -76,7 +99,14 @@ onMounted(() => {
   cursor: pointer;
   display: flex;
   align-items: center;
+  outline: none; /* 移除默认的焦点轮廓 */
 }
+.btn1:focus, .btn2:focus {
+  background-image: url(/public/textures/bg.png);
+  background-size: cover;
+  background-repeat: no-repeat;
+}
+
 .icon1 ,.icon2{
   display: inline-block;
   width: 20px;
@@ -119,6 +149,17 @@ onMounted(() => {
   z-index: 10;
   position: absolute;
   right:0px;
-
+}
+.btn3{
+  position: absolute;
+  top:46%;
+  right:15.3%; 
+  z-index: 20;
+}
+.btn4{
+  position: absolute;
+  top:46%;
+  right:0%;
+  z-index: 20;
 }
 </style>
