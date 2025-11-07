@@ -26,10 +26,10 @@ onMounted(() => {
     let map = new mapmost.Map({
       container: 'map', 
       style: style,
-      center: [119.55095, 32.8480],
+      center: [119.55095, 32.84750],
       zoom: 16.3,
       pitch: 30,
-      bearing: -2,
+      bearing: 5,
       userId: '318620cd8026601049c7531012f305ad3397823d34f785cf74b141b77a138c7a', // 授权码
       env3D: {
         envMap: '/public/textures/farmland_overcast_1k.hdr',
