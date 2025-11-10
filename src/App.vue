@@ -111,7 +111,10 @@ onUnmounted(() => {
           </button>
         </div>       
         </div>
-        <div></div>
+        <!-- <div class="tushi">
+          <div class="biaoti"></div>
+          <div class="neirong"></div>
+        </div> -->
          <!-- 初始化地图 -->
       <div class="map-container">
          <MapMost/>
@@ -241,6 +244,13 @@ font-size: 14px;
 }
 .btn2.active .icon2{
   background-image: url(/textures/gh2.png);
+}
+.tushi{
+  margin: 200px 150px 2px 13%;
+  width:20px;
+  height:100px;
+  background-color: #fff;
+  z-index: 20;
 }
 .map-container{
   height: 100%;

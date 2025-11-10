@@ -1,5 +1,17 @@
 <script setup>
 import { onMounted } from 'vue';
+let map = null;
+function resetMapView(){
+  if(map){
+    map.setZoom(15.8);
+     map.setCenter([119.55095, 32.84750]);
+    map.setBearing(-3);
+    map.setPitch(30);
+  }
+}
+defineExpose({
+  resetMapView
+})
 onMounted(() => {
   const style = {
     version: 8,
@@ -23,13 +35,13 @@ onMounted(() => {
 
   try {
     // 初始化地图
-    let map = new mapmost.Map({
+    map = new mapmost.Map({
       container: 'map', 
       style: style,
       center: [119.55095, 32.84750],
-      zoom: 16.3,
+      zoom: 15.8,
       pitch: 30,
-      bearing: 5,
+      bearing: -3,
       userId: '318620cd8026601049c7531012f305ad3397823d34f785cf74b141b77a138c7a', // 授权码
       env3D: {
         envMap: '/public/textures/farmland_overcast_1k.hdr',
