@@ -4,6 +4,14 @@ import { setupButtonInteractions } from '../src/code/demo.js'
 
 
 import { onMounted,onUnmounted,ref } from 'vue'
+const legendItems = ref([
+  { label: '水闸', checked: true },
+  { label: '排灌站', checked: false },
+  { label: '泵站', checked: false },
+  { label: '沟渠', checked: false },
+  { label: '农桥', checked: false },
+  { label: '其他', checked: false },
+]);
 const showRIGHT = ref(true)
 const showBtn3 = ref(true)
 
@@ -16,7 +24,7 @@ const toLeft=()=>{
   showBtn3.value=true
 }
 
-const isBtn5Active = ref(false)
+const isBtn5Active = ref(true)
 const isBtn6Active = ref(false)
 const isBtn7Active = ref(false)
 const handleBtnClick = (btnNumber) => {
@@ -111,10 +119,20 @@ onUnmounted(() => {
           </button>
         </div>       
         </div>
-        <!-- <div class="tushi">
-          <div class="biaoti"></div>
-          <div class="neirong"></div>
-        </div> -->
+        <div class="tushi">
+          <span class="tu">图例</span>
+          <ul class="legend-list">
+          <li v-for="item in legendItems" :key="item.label">
+          <input 
+          type="checkbox" 
+          :id="item.label" 
+          v-model="item.checked" 
+          class="custom-checkbox"
+        >
+        <label :for="item.label">{{ item.label }}</label>
+      </li>
+    </ul>
+        </div>
          <!-- 初始化地图 -->
       <div class="map-container">
          <MapMost/>
@@ -211,7 +229,7 @@ font-size: 14px;
   align-items: center;
   outline: none; /* 移除默认的焦点轮廓 */
 }
-.btn1:focus, .btn2:focus {
+.btn1.active, .btn2.active {
   background-image: url(/textures/bg.png);
   background-size: cover;
   background-repeat: no-repeat;
@@ -246,11 +264,70 @@ font-size: 14px;
   background-image: url(/textures/gh2.png);
 }
 .tushi{
-  margin: 200px 150px 2px 13%;
-  width:20px;
-  height:100px;
-  background-color: #fff;
-  z-index: 20;
+  position: absolute;
+  top:77%;
+  left:13.8%;
+  width:120px;
+  height:220px;
+  background-color:#fff;
+  z-index: 10;
+  border-radius: 4px;
+}
+.tu{
+  display: inline-block;
+  background-color: #afc2df;
+  top:74%;
+  left:13.8%;
+  height: 30px;
+  width: 105px;
+  padding-left: 15px;
+  text-align: left;
+  border-top-left-radius: 4px;
+  border-top-right-radius: 4px;
+}
+.legend-list {
+  list-style: none;
+  padding: 10px 0px 0px 15px;
+  margin: 0px 0px 0px 15px;
+}
+
+.legend-list li {
+  display: flex;
+  align-items: center;
+  margin-bottom: 8px;
+  cursor: pointer;
+}
+
+/* 隐藏原生复选框 */
+.custom-checkbox {
+  appearance: none;
+  -webkit-appearance: none;
+  width: 16px;
+  height: 16px;
+  border: 2px solid #1770f5; /* 蓝色边框，可自定义 */
+  margin-right: 8px;
+  margin-left: 3px;
+  outline: none;
+  position: relative;
+}
+
+/* 勾选状态样式 */
+.custom-checkbox:checked {
+  background-color: #1770f5;
+}
+
+/* 对勾 */
+.custom-checkbox:checked::after {
+  content: "✓";
+  color: #fff;
+  font-size: 12px;
+  position: absolute;
+  bottom: -1px;
+  left: 3px;
+}
+.legend-list label {
+  font-size: 14px;
+  cursor: pointer;
 }
 .map-container{
   height: 100%;
@@ -260,14 +337,14 @@ font-size: 14px;
 }
 .zhizhen-container{
   position: fixed;
-  top: 70px;
-  right: 4px;
+  top: 7%;
+  right: 0.2%;
   transition: all 0.3s ease;
   z-index: 30;
 }
 .zhizhen-container.expanded{
-  right: 280px;
-  top:70px;
+  right: 16%;
+  top:7%;
 }
 .zhizhen{
   height: 120px;
@@ -285,7 +362,7 @@ font-size: 14px;
 .btn3{
   position: absolute;
   top:46%;
-  right:15.3%; 
+  right:15.4%; 
   z-index: 20;
 }
 .btn4{
