@@ -13,9 +13,14 @@ export function setupButtonInteractions() {
       const mapElement = document.getElementById('map');
       if (mapElement && mapElement.__vueParentComponent) {
         const mapComponent = mapElement.__vueParentComponent;
-        if (mapComponent && mapComponent.exposed && mapComponent.exposed.resetMapView) {
+        if (mapComponent && mapComponent.exposed) {
           // 调用重置函数而不是直接操作地图实例
-          mapComponent.exposed.resetMapView();
+          if (mapComponent.exposed.resetMapView) {
+            mapComponent.exposed.resetMapView();
+          }
+           if (mapComponent.exposed.removePhotosFromMap) {
+            mapComponent.exposed.removePhotosFromMap();
+          }
         }
       }
     } catch (error) {
@@ -26,5 +31,17 @@ export function setupButtonInteractions() {
   btn2.addEventListener('click', () => {
     btn2.classList.add('active');
     btn1.classList.remove('active');
+     try {
+      const mapElement = document.getElementById('map');
+      if (mapElement && mapElement.__vueParentComponent) {
+        const mapComponent = mapElement.__vueParentComponent;
+        // 调用地图组件暴露的添加照片方法
+        if (mapComponent && mapComponent.exposed && mapComponent.exposed.addPhotosToPoints) {
+          mapComponent.exposed.addPhotosToPoints();
+        }
+      }
+    } catch (error) {
+      console.error('添加照片到地图时出错:', error);
+    }
   });
 }
