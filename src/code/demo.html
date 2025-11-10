@@ -52,7 +52,7 @@
         bearing:-2,
         userId: '318620cd8026601049c7531012f305ad3397823d34f785cf74b141b77a138c7a', // 授权码
         env3D: {
-            envMap: '/public/textures/farmland_overcast_1k.hdr',
+            envMap: './public/textures/farmland_overcast_1k.hdr',
             defaultLights: true,
             exposure:0.5
         }
@@ -64,16 +64,16 @@
             type: 'geojson',
             data: '/public/textures/nong.geojson'
         });
-        let models_obj = ["assets/demo/Fin_CT_1.FBX",
-                          "assets/demo/Fin_HC_1.FBX",
-                          "assets/demo/Fin_JCY_1.FBX",
-                          "assets/demo/Fin_Lu_1.FBX",
-                          "assets/demo/Fin_NG_1.FBX",
-                          "assets/demo/Fin_NT_1.FBX",
-                          "assets/demo/Fin_TK_1.FBX",
-                          "assets/demo/Fin_TK_2.FBX",
-                          "assets/demo/Fin_TK_3.FBX",
-                          "assets/demo/Fin_TRJCY_1.FBX"
+        let models_obj = ["../assets/demo/Fin_CT_1.FBX",
+                          "../assets/demo/Fin_HC_1.FBX",
+                          "../assets/demo/Fin_JCY_1.FBX",
+                          "../assets/demo/Fin_Lu_1.FBX",
+                          "../assets/demo/Fin_NG_1.FBX",
+                          "../assets/demo/Fin_NT_1.FBX",
+                          "../assets/demo/Fin_TK_1.FBX",
+                          "../assets/demo/Fin_TK_2.FBX",
+                          "../assets/demo/Fin_TK_3.FBX",
+                          "../assets/demo/Fin_TRJCY_1.FBX"
                         ].map(item => ({
             type: 'fbx', url: item}));
         //const clock = new THREE.Clock()

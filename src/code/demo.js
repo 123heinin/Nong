@@ -8,40 +8,29 @@ export function setupButtonInteractions() {
   btn1.addEventListener('click', () => {
     btn1.classList.add('active');
     btn2.classList.remove('active');
-     try {
-      // 获取地图容器并调用暴露的重置函数
+    initMapOnLoad();
+  });
+   btn2.addEventListener('click', () => {
+    btn2.classList.add('active');
+    btn1.classList.remove('active');
+  });
+
+  function initMapOnLoad() {
+    try {
       const mapElement = document.getElementById('map');
       if (mapElement && mapElement.__vueParentComponent) {
         const mapComponent = mapElement.__vueParentComponent;
         if (mapComponent && mapComponent.exposed) {
-          // 调用重置函数而不是直接操作地图实例
-          if (mapComponent.exposed.resetMapView) {
-            mapComponent.exposed.resetMapView();
-          }
-           if (mapComponent.exposed.removePhotosFromMap) {
-            mapComponent.exposed.removePhotosFromMap();
-          }
+          // 直接调用照片加载方法（与btn1点击逻辑一致）
+          mapComponent.exposed.removePhotosFromMap?.();
+          mapComponent.exposed.addPhotosToPoints?.();
+          mapComponent.exposed.resetMapView?.();
         }
       }
     } catch (error) {
-      console.error('重置地图视图时出错:', error);
+      console.error('页面初始化加载照片出错:', error);
     }
-  });
+  }
+   initMapOnLoad();
   
-  btn2.addEventListener('click', () => {
-    btn2.classList.add('active');
-    btn1.classList.remove('active');
-     try {
-      const mapElement = document.getElementById('map');
-      if (mapElement && mapElement.__vueParentComponent) {
-        const mapComponent = mapElement.__vueParentComponent;
-        // 调用地图组件暴露的添加照片方法
-        if (mapComponent && mapComponent.exposed && mapComponent.exposed.addPhotosToPoints) {
-          mapComponent.exposed.addPhotosToPoints();
-        }
-      }
-    } catch (error) {
-      console.error('添加照片到地图时出错:', error);
-    }
-  });
 }

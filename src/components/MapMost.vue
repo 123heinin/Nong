@@ -1,12 +1,13 @@
 <script setup>
 import { onMounted } from 'vue';
 let map = null;
+const emit = defineEmits(['map-ready']);
 function resetMapView(){
   if(map){
     map.setZoom(15.8);
      map.setCenter([119.55095, 32.84750]);
     map.setBearing(-3);
-    map.setPitch(30);
+    map.setPitch(0);
   }
 } 
 function removePhotosFromMap(){
@@ -115,7 +116,7 @@ onMounted(() => {
       style: style,
       center: [119.55095, 32.84750],
       zoom: 15.8,
-      pitch: 30,
+      pitch: 0,
       bearing: -3,
       maxzoom:22,
       userId: '318620cd8026601049c7531012f305ad3397823d34f785cf74b141b77a138c7a', // 授权码
@@ -170,6 +171,7 @@ onMounted(() => {
         // 添加模型图层
         map.addLayer(options);
         console.log('模型图层已添加');
+        emit('map-ready');
       } catch (error) {
         console.error('在地图加载完成后添加图层时出错:', error);
       }
