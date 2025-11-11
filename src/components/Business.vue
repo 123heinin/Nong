@@ -9,8 +9,19 @@ const activeBtn = ref('btn1');
 const handleBtnClick = (btnId) => {
   activeBtn.value = btnId;
 }
+const showInfoPanel = ref(true);
+
+// 修正事件处理函数
+const toggleInfoPanel = () => {
+  
+  showInfoPanel.value = !showInfoPanel.value;  // 切换信息栏的显示状态
+};
 
 const currentPage = ref(1);
+const currentImage = ref('/textures/mr.png');
+const toggleImage = () => {
+  currentImage.value = currentImage.value === '/textures/mr.png' ? '/textures/xz.png' : '/textures/mr.png';
+}
  </script>
 <template>
   <!-- 系统管理页面占位内容 -->
@@ -46,7 +57,17 @@ const currentPage = ref(1);
       </div>
       <div v-else-if="activeBtn==='btn2'">
         <MapMost/>
-        <div class="riji">
+
+          <img v-if="showInfoPanel" src="/public/textures/bg1.png"
+              alt="回收信息栏"
+              class="btn5" 
+              @click="toggleInfoPanel"></img>
+          <img v-else src="/public/textures/bg2.png"
+              alt="展开信息栏"
+              class="btn6" 
+              @click="toggleInfoPanel"></img>
+
+        <div class="riji" v-if="showInfoPanel">
           <div class="pagination">
       <button 
         @click="currentPage--" 
@@ -79,9 +100,11 @@ const currentPage = ref(1);
       <img v-if="currentPage === 1" src="/textures/page1.png" alt="page1">
       <img v-if="currentPage === 2" src="/textures/page2.png" alt="page2">
           </div>
-       <button class="chakan" v-if="currentPage===1||currentPage===2">
-        <span>查看地图</span>
-       </button>
+       <button class="chakan" v-if="currentPage===1||currentPage===2" 
+       @click="toggleImage">
+       <span class="span">查看地图</span>
+        <img :src="currentImage" alt="mr">  
+        </button>
         </div>
       </div>
       <div v-else-if="activeBtn==='btn3'">
@@ -186,6 +209,18 @@ const currentPage = ref(1);
   margin-right: auto;
   object-fit: contain;
 }
+.btn5{
+  position: absolute;
+  top:39%;
+  right:22%; 
+  z-index: 20;
+}
+.btn6{
+  position: absolute;
+  top:39%;
+  right:2.2%;
+  z-index: 20;
+}
 .riji{
   height: 100%;
   width: 23%;
@@ -237,19 +272,25 @@ const currentPage = ref(1);
   cursor: not-allowed;
 }
 .chakan{
+  width: 273px;
+  height: auto;
   position: absolute;
-  width: 266px;
-  height: 38px;
-  background-color: rgb(3, 132, 253);
   top:73%;
   right: 21.5%;
   border-radius: 10px;
   border: none;
   z-index: 30;
 }
+.chakan img{
+  width: 100%;
+  height: 100%;
+}
 .chakan span{
-  color: #fff;
+  position: absolute;
+  color:white;
+  transform: translate(100%, 0%);
   font-size: 16pt;
+  z-index: 40;
 }
 .attachments {
 height: 100%;
