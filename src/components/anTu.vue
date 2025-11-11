@@ -120,14 +120,14 @@ onUnmounted(() => {
       </div>
         <!-- 导航栏-->
          <div class="zhizhen-container" :class="{'expanded':showRIGHT}">
-          <img src="/textures/zhizhen.png" class="zhizhen"/>
+          <img src="/public/textures/zhizhen.png" class="zhizhen"/>
         </div>
         <!-- 右侧信息栏 -->
-         <img v-if="showBtn3" src="/textures/bg1.png"
+         <img v-if="showBtn3" src="/public/textures/bg1.png"
               alt="回收信息栏"
               class="btn3" 
               @click="toRight"></img>
-          <img v-else src="/textures/bg2.png"
+          <img v-else src="/public/textures/bg2.png"
               alt="展开信息栏"
               class="btn4" 
               @click="toLeft"></img>
@@ -167,7 +167,7 @@ font-size: 14px;
 .head .nav{
   height: 100%;
   width: 100%;
-  background: url('/textures/nav.png') no-repeat;
+  background: url('/public/textures/nav.png') no-repeat;
   background-size: cover;
 }
 .btn5,.btn6,.btn7{
@@ -178,7 +178,7 @@ font-size: 14px;
   border: none;
 }
 .btn5.active,.btn6.active,.btn7.active{
-  background-image: url(/textures/bg3.png);
+  background-image: url(/public/textures/bg3.png);
   background-size: cover;
   background-repeat: no-repeat;
   background-position: center;
@@ -211,7 +211,7 @@ font-size: 14px;
   outline: none; /* 移除默认的焦点轮廓 */
 }
 .btn1.active, .btn2.active {
-  background-image: url(/textures/bg.png);
+  background-image: url(/public/textures/bg.png);
   background-size: cover;
   background-repeat: no-repeat;
 }
@@ -232,18 +232,18 @@ font-size: 14px;
   color: rgb(0,0,0);
 }
 .icon1{
-  background-image: url(/textures/xm1.png);
+  background-image: url(/public/textures/xm1.png);
 
 }
 .btn1.active .icon1{
-  background-image: url(/textures/xm2.png);
+  background-image: url(/public/textures/xm2.png);
 }
 .icon2{
-  background-image: url(/textures/gh1.png);
+  background-image: url(/public/textures/gh1.png);
   background-size: cover;
 }
 .btn2.active .icon2{
-  background-image: url(/textures/gh2.png);
+  background-image: url(/public/textures/gh2.png);
 }
 .tushi{
   position: absolute;
