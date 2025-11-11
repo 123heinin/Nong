@@ -1,30 +1,96 @@
 <script setup>
-import { setupButtonInteractions } from '../code/business.js'
+// import { setupButtonInteractions } from '../code/business.js'
+import { ref,onMounted } from 'vue';
+import MapMost from './MapMost.vue' 
+// onMounted(() => {
+//   setupButtonInteractions();
+// });
+const activeBtn = ref('btn1');
+const handleBtnClick = (btnId) => {
+  activeBtn.value = btnId;
+}
 
-</script>
+const currentPage = ref(1);
+ </script>
 <template>
   <!-- 系统管理页面占位内容 -->
   <div class="container">
     <div class="left">
-       <button class="btn1">
+      <div class="btn">
+        <button class="btn1" :class="{active:activeBtn==='btn1'}"
+        @click="handleBtnClick('btn1')">
             <span class="icon1"></span>
             <span class="text">项目管理</span>
           </button>
-          <button class="btn2">
+          <button class="btn2" :class="{active:activeBtn==='btn2'}"
+        @click="handleBtnClick('btn2')">
             <span class="icon2"></span>
             <span class="text">监理日记</span>
           </button>
-           <button class="btn3">
+           <button class="btn3" :class="{active:activeBtn==='btn3'}"
+        @click="handleBtnClick('btn3')">
             <span class="icon3"></span>
             <span class="text">巡查管护</span>
           </button>
-          <button class="btn4">
+          <button class="btn4" :class="{active:activeBtn==='btn4'}"
+        @click="handleBtnClick('btn4')">
             <span class="icon4"></span>
             <span class="text">施工日记</span>
           </button>
+      </div>
+          
     </div>
     <div class="right">
-      <img src="/public/textures/anTu.png" alt="一张图">
+      <div v-if="activeBtn==='btn1'">
+        <img src="/public/textures/anTu.png" alt="一张图" class="beijing">
+      </div>
+      <div v-else-if="activeBtn==='btn2'">
+        <MapMost/>
+        <div class="riji">
+          <div class="pagination">
+      <button 
+        @click="currentPage--" 
+        :disabled="currentPage === 1"  
+        class="prev-next"
+      >上一页</button>
+        <button 
+        v-for="page in [1,2,3,4,5]" 
+        :key="page" 
+        @click="currentPage = page" 
+        :class="{ active: currentPage === page }"
+        id="btn11"
+      >
+        {{ page }}
+      </button>
+      <button 
+        @click="currentPage++" 
+        :disabled="currentPage === 5"  
+        class="prev-next"
+      >下一页</button>
+       <button 
+        @click="currentPage = 5" 
+        class="tail"
+      >
+        尾页
+      </button>
+
+    </div>
+    <div class="attachments">
+      <img v-if="currentPage === 1" src="/textures/page1.png" alt="page1">
+      <img v-if="currentPage === 2" src="/textures/page2.png" alt="page2">
+          </div>
+       <button class="chakan" v-if="currentPage===1||currentPage===2">
+        <span>查看地图</span>
+       </button>
+        </div>
+      </div>
+      <div v-else-if="activeBtn==='btn3'">
+        
+      </div>
+      <div v-else-if="activeBtn==='btn4'">
+        
+      </div>
+      
     </div>
   </div>
 </template>
@@ -57,7 +123,7 @@ import { setupButtonInteractions } from '../code/business.js'
   outline: none; 
 }
 .btn1.active, .btn2.active,.btn3.active,.btn4.active {
-  background-image: url(./public/textures/bg.png);
+  background-image: url(/textures/bg.png);
   background-size: cover;
   background-repeat: no-repeat;
 }
@@ -112,7 +178,7 @@ import { setupButtonInteractions } from '../code/business.js'
   left: 13%;
   background-color:rgb(239,243,246) ;
 } 
-img{
+.beijing{
   margin-top: 2%;
   max-width: 100%;
   max-height: 100%;
@@ -120,4 +186,75 @@ img{
   margin-right: auto;
   object-fit: contain;
 }
+.riji{
+  height: 100%;
+  width: 23%;
+  background-color: #fff;
+  background-size: cover;
+  z-index: 10;
+  position: absolute;
+  right:0px;
+}
+
+/* 分页栏样式 */
+.pagination {
+  position: relative;
+  top:93%;
+  right: 4.5%;
+  height: 20px;
+  width:auto;
+  z-index: 1; /* 层级最低，在图片和按钮下方 */
+  & > *:not(:last-child) {
+    margin-right: 3px; 
+  }
+}
+
+.pagination button {
+  padding: 3px 8px;
+  width:auto;
+  height: 100%;
+  box-sizing: border-box;
+  line-height: 1.2;
+  border: 1px solid #ccc;
+  background: #fff;
+  cursor: pointer;
+  z-index: 20;
+  position: relative;
+}
+.pagination #btn11{
+  font-size: 12px;
+  width: 20px;
+  height: 20px;
+}
+.pagination button.active {
+  background: #0384fd;
+  color: white;
+  border-color: #0384fd;
+}
+
+.pagination button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+.chakan{
+  position: absolute;
+  width: 266px;
+  height: 38px;
+  background-color: rgb(3, 132, 253);
+  top:73%;
+  right: 21.5%;
+  border-radius: 10px;
+  border: none;
+  z-index: 30;
+}
+.chakan span{
+  color: #fff;
+  font-size: 16pt;
+}
+.attachments {
+height: 100%;
+  width: 23%;
+z-index: 2;
+}
+
 </style>

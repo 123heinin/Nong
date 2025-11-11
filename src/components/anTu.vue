@@ -116,7 +116,7 @@ onUnmounted(() => {
         </div>
          <!-- 初始化地图 -->
       <div class="map-container">
-         <MapMost @map-ready="handleMapReady" />
+         <!-- <MapMost @map-ready="handleMapReady" /> -->
       </div>
         <!-- 导航栏-->
          <div class="zhizhen-container" :class="{'expanded':showRIGHT}">

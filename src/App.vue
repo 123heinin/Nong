@@ -75,7 +75,7 @@ onUnmounted(() => {
           </button>
           <button class="btn7" :class="{'active': isBtn7Active}"
           @click="handleBtnClick(7)">
-            <span class="text_">系统管理</span>
+            <span class="text_">设备管理</span>
           </button>
           <div class="dateTime">
             <div class="time">{{currentTime}}</div>
