@@ -4,6 +4,12 @@ import { setupButtonInteractions } from '../code/demo.js'
 
 
 import { onMounted,onUnmounted,ref } from 'vue'
+
+const activeBtn = ref('btn1');
+const handleBtnClick = (btnId) => {
+  activeBtn.value = btnId;
+}
+const showInfoPanel = ref(true);
 const legendItems = ref([
   { label: '水闸', checked: true },
   { label: '排灌站', checked: false },
@@ -23,84 +29,27 @@ const toLeft=()=>{
   showRIGHT.value=true
   showBtn3.value=true
 }
-
-const isBtn5Active = ref(true)
-const isBtn6Active = ref(false)
-const isBtn7Active = ref(false)
-const handleBtnClick = (btnNumber) => {
-  if (btnNumber === 5) {
-    isBtn5Active.value = !isBtn5Active.value
-    isBtn6Active.value = false
-    isBtn7Active.value = false
-  } else if (btnNumber === 6) {
-    isBtn6Active.value = !isBtn6Active.value
-    isBtn5Active.value = false
-    isBtn7Active.value = false
-  } else if (btnNumber === 7) {
-    isBtn7Active.value = !isBtn7Active.value
-    isBtn5Active.value = false
-    isBtn6Active.value = false
-  }
-}
-const handleMapReady = () => {
-  console.log('地图已就绪，开始初始化照片');
-  setupButtonInteractions(); // 确保地图就绪后再调用
-};
-// 定义响应式变量存储时间和日期
-const currentTime = ref('');
-const currentDate = ref('');
-let timer = null;
-// 格式化时间函数
-const formatTime = () => {
-  const now = new Date();
-  // 格式化时间：小时(两位)：分钟(两位)
-  const hours = String(now.getHours()).padStart(2, '0');
-  const minutes = String(now.getMinutes()).padStart(2, '0');
-  const seconds = String(now.getSeconds()).padStart(2, '0');
-  currentTime.value = `${hours}:${minutes}:${seconds}`;
-  
-  // 格式化日期：年/月/日
-  const year = now.getFullYear();
-  const month = String(now.getMonth() + 1).padStart(2, '0');
-  const day = String(now.getDate()).padStart(2, '0');
-  currentDate.value = `${year}/${month}/${day}`;
-};
-
-onMounted(() => {
-  // 初始化时间显示
-  formatTime();
-  // 设置定时器，每分钟更新一次
-  timer = setInterval(formatTime, 1000);
-});
-
-onUnmounted(() => {
-  // 组件卸载时清除定时器
-  if (timer) {
-    clearInterval(timer);
-  }
-});
 </script>
 
 <template>
     <div class="container">   
-      <!-- 导航栏 -->
-      <div class="head">
-      </div>
-      <div class="contend">
         <!-- 左侧信息栏 -->
         <div class="left">
         <div class="btn">
-          <button class="btn1">
+          <button class="btn1" :class="{active:activeBtn==='btn1'}"
+        @click="handleBtnClick('btn1')">
             <span class="icon1"></span>
             <span class="text">项目地图</span>
           </button>
-          <button class="btn2">
+          <button class="btn2" :class="{active:activeBtn==='btn2'}"
+        @click="handleBtnClick('btn2')">
             <span class="icon2"></span>
             <span class="text">规划设计</span>
           </button>
         </div>       
         </div>
-        <div class="tushi">
+        <div class="right">
+            <div class="tushi">
           <span class="tu">图例</span>
           <ul class="legend-list">
           <li v-for="item in legendItems" :key="item.label">
@@ -111,14 +60,10 @@ onUnmounted(() => {
           class="custom-checkbox"
         >
         <label :for="item.label">{{ item.label }}</label>
-      </li>
-    </ul>
+         </li>
+        </ul>
         </div>
-         <!-- 初始化地图 -->
-      <div class="map-container">
-         <!-- <MapMost @map-ready="handleMapReady" /> -->
-      </div>
-        <!-- 导航栏-->
+         <!-- 导航栏-->
          <div class="zhizhen-container" :class="{'expanded':showRIGHT}">
           <img src="/public/textures/zhizhen.png" class="zhizhen"/>
         </div>
@@ -131,8 +76,20 @@ onUnmounted(() => {
               alt="展开信息栏"
               class="btn4" 
               @click="toLeft"></img>
-        <div class="right" v-if="showRIGHT"></div>
+        <div class="tupian" v-if="showRIGHT"></div>
+         <div v-if="activeBtn==='btn1'">
+          <div class="mid">
+            <MapMost/>
+          </div>
+        
+          </div>
+       <div v-if="activeBtn==='btn2'">
+         <div class="mid">
+            <MapMost/>
+          </div>
       </div>
+      </div>
+         <!-- <MapMost @map-ready="handleMapReady" /> -->
     </div>
     
 </template>
@@ -143,46 +100,6 @@ onUnmounted(() => {
   height: 100%;
 }
 
-.head{
-  height: 7%;
-  width: 100%;
-  position: relative;
-  z-index: 10;
-}
-.dateTime{
-  position:absolute;
-  right:0%;
-  top:20%;
-  transform: translate(-30%);
-  text-align: right;
-  color: #fff;
-  
-}
-.time{
-font-size: 16px;
-}
-.date{
-font-size: 14px;
-}
-.head .nav{
-  height: 100%;
-  width: 100%;
-  background: url('/public/textures/nav.png') no-repeat;
-  background-size: cover;
-}
-.btn5,.btn6,.btn7{
-  height:100%;
-  width: 10%;
-  margin-top: 5px;
-  background: transparent;
-  border: none;
-}
-.btn5.active,.btn6.active,.btn7.active{
-  background-image: url(/public/textures/bg3.png);
-  background-size: cover;
-  background-repeat: no-repeat;
-  background-position: center;
-}
 .text_{
   font-size: 24px;
   color: #fff;
@@ -245,10 +162,17 @@ font-size: 14px;
 .btn2.active .icon2{
   background-image: url(/public/textures/gh2.png);
 }
+.right{
+  position: absolute;
+  width: 89%;
+  top: 7%;
+  height: 93%;
+  left: 13%;
+}
 .tushi{
   position: absolute;
-  top:77%;
-  left:13.8%;
+  top:75%;
+  left:1%;
   width:120px;
   height:220px;
   background-color:#fff;
@@ -332,25 +256,26 @@ font-size: 14px;
   height: 120px;
   width: 60px;
 }
-.right{
-  height: 93%;
-  width: 16.3%;
+.tupian{
+  height:100%;
+  bottom:0%;
+  width: 18.3%;
   background: url(/textures/form.png) no-repeat;
   background-size: cover;
   z-index: 10;
   position: absolute;
-  right:0px;
+  right:39px;
 }
 .btn3{
   position: absolute;
   top:46%;
-  right:15.4%; 
+  right:19.68%; 
   z-index: 20;
 }
 .btn4{
   position: absolute;
   top:46%;
-  right:0%;
+  right:2%;
   z-index: 20;
 }
 </style>

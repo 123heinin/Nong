@@ -57,7 +57,7 @@
             exposure:0.5
         }
     });
-    //const THREE = mapmost.THREE;
+    const THREE = mapmost.THREE;
     map.on('load', function () {
 
         map.addSource('model', {
@@ -81,7 +81,19 @@
             id: 'model_id',
             type: 'model',
             models: models_obj,
-            center: [119.55382, 32.84981]
+            center: [119.55382, 32.84981],
+             callback: function (group, layer) {
+       
+        group.traverse(mesh => {
+          if (mesh.type === 'Mesh') {
+            mesh.material.transparent = true;//材质允许透明
+            mesh.material.color = new THREE.Color(0xEE7700);
+            mesh.material.opacity = 0.6;//材质默认透明度
+          }
+        })
+
+
+      }
 
           }
           map.addLayer(options);

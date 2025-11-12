@@ -1,6 +1,7 @@
 <script setup>
 // import { setupButtonInteractions } from '../code/business.js'
 import { ref,onMounted } from 'vue';
+
 import MapMost1 from './MapMost1.vue';
 // onMounted(() => {
 //   setupButtonInteractions();
