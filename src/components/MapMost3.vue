@@ -1,0 +1,114 @@
+<script setup>
+import { onMounted } from 'vue';
+let map = null;
+onMounted(() => {
+  const style = {
+    version: 8,
+    sources: {
+      tdt: {
+        type: "raster",
+        tiles: [
+          "https://t3.tianditu.gov.cn/DataServer?T=img_w&X={x}&Y={y}&L={z}&tk=7baeffb96bf61861b302d0f963cfda66",
+        ],
+        maxzoom: 18,
+      },
+    },
+    layers: [
+      {
+        id: "tdt",
+        type: "raster",
+        source: "tdt",
+      },
+    ],
+  };
+
+  try {
+    // 初始化地图
+    map = new mapmost.Map({
+      container: 'map', 
+      style: style,
+      center: [119.55095, 32.84750],
+      zoom: 15.8,
+      pitch: 0,
+      bearing: -3,
+      maxzoom:22,
+      userId: '318620cd8026601049c7531012f305ad3397823d34f785cf74b141b77a138c7a', // 授权码
+      env3D: {
+        envMap: '/public/textures/farmland_overcast_1k.hdr',
+        defaultLights: true,
+        exposure: 0.5
+      }
+    });
+
+    // 添加图层加载完成事件监听
+    map.on('layer.load', function(e) {
+      console.log('图层加载完成:', e.layer.id);
+    });
+    
+    // 添加图层错误事件监听
+    map.on('layer.error', function(e) {
+      console.error('图层加载错误:', e);
+    });
+
+    // 地图加载完成后添加模型图层
+    map.on('load', function () {
+      try {
+        // 添加GeoJSON数据源
+        map.addSource('model', {
+          type: 'geojson',
+          data: '/public/textures/nong.geojson'
+        });
+
+        // 统一模型文件路径（使用相对路径）
+        let models_obj = [
+          "/src/assets/demo/Fin_CT_1.FBX",
+          "/src/assets/demo/Fin_HC_1.FBX",
+          "/src/assets/demo/Fin_JCY_1.FBX",
+          "/src/assets/demo/Fin_Lu_1.FBX",
+          "/src/assets/demo/Fin_NG_1.FBX",
+          "/src/assets/demo/Fin_NT_1.FBX",
+          "/src/assets/demo/Fin_TK_1.FBX",
+          "/src/assets/demo/Fin_TK_2.FBX",
+          "/src/assets/demo/Fin_TK_3.FBX",
+          "/src/assets/demo/Fin_TRJCY_1.FBX"
+        ].map(item => ({ type: 'fbx', url: item }));
+
+        // 定义模型图层选项
+        let options = {
+          id: 'model_id',
+          type: 'model',
+          models: models_obj,
+          center: [119.55382, 32.84981]
+        };
+
+        // 添加模型图层
+        map.addLayer(options);
+        console.log('模型图层已添加');
+        emit('map-ready');
+      } catch (error) {
+        console.error('在地图加载完成后添加图层时出错:', error);
+      }
+    });
+  } catch (error) {
+    console.error('地图初始化或图层添加失败:', error);
+  }
+});
+</script>
+
+<template>
+  <div class="map-container" id="map"></div>
+</template>
+
+<style scoped>
+body {
+  margin: 0;
+  padding: 0;
+}
+
+#map {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 100%;
+}
+</style>

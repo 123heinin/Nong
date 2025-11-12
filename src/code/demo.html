@@ -64,41 +64,46 @@
             type: 'geojson',
             data: '/public/textures/nong.geojson'
         });
-        let models_obj = ["../assets/demo/Fin_CT_1.FBX",
-                          "../assets/demo/Fin_HC_1.FBX",
-                          "../assets/demo/Fin_JCY_1.FBX",
-                          "../assets/demo/Fin_Lu_1.FBX",
-                          "../assets/demo/Fin_NG_1.FBX",
-                          "../assets/demo/Fin_NT_1.FBX",
-                          "../assets/demo/Fin_TK_1.FBX",
-                          "../assets/demo/Fin_TK_2.FBX",
-                          "../assets/demo/Fin_TK_3.FBX",
-                          "../assets/demo/Fin_TRJCY_1.FBX"
-                        ].map(item => ({
-            type: 'fbx', url: item}));
-        //const clock = new THREE.Clock()
-        let options = {
-            id: 'model_id',
-            type: 'model',
-            models: models_obj,
-            center: [119.55382, 32.84981],
-             callback: function (group, layer) {
-       
-        group.traverse(mesh => {
-          if (mesh.type === 'Mesh') {
-            mesh.material.transparent = true;//材质允许透明
-            mesh.material.color = new THREE.Color(0xEE7700);
-            mesh.material.opacity = 0.6;//材质默认透明度
+        map.addLayer({
+            id: 'model-fill',
+            type: 'fill',
+            source: 'model',
+           paint: {
+            'fill-color': '#008000',
+            'fill-opacity': 0.5,
           }
         })
-
-
-      }
-
-          }
-          map.addLayer(options);
+        // let models_obj = ["../assets/demo/Fin_CT_1.FBX",
+        //                   "../assets/demo/Fin_HC_1.FBX",
+        //                   "../assets/demo/Fin_JCY_1.FBX",
+        //                   "../assets/demo/Fin_Lu_1.FBX",
+        //                   "../assets/demo/Fin_NG_1.FBX",
+        //                   "../assets/demo/Fin_NT_1.FBX",
+        //                   "../assets/demo/Fin_TK_1.FBX",
+        //                   "../assets/demo/Fin_TK_2.FBX",
+        //                   "../assets/demo/Fin_TK_3.FBX",
+        //                   "../assets/demo/Fin_TRJCY_1.FBX"
+        //                 ].map(item => ({
+        //     type: 'fbx', url: item}));
+        //const clock = new THREE.Clock()
+        // let options = {
+        //     id: 'model',
+        //     type: 'model',
+        //     // models: '/public/textures/nong.geojson',
+        //     center: [119.55382, 32.84981]}
+      //        callback: function (group, layer) {
+       
+      // //   group.traverse(mesh => {
+      // //     if (mesh.type === 'Mesh') {
+      // //       mesh.material.transparent = true;//材质允许透明
+      // //       mesh.material.color = new THREE.Color(0xEE7700);
+      // //       mesh.material.opacity = 0.6;//材质默认透明度
+      // //     }
+      // //   })
+      // // }
+      //     }
+          // map.addLayer(options);
     })
-
 </script>
 </body>
 </html>

@@ -1,5 +1,6 @@
 <script setup>
 import MapMost from './MapMost.vue' 
+import MapMost3 from './MapMost3.vue'
 import { setupButtonInteractions } from '../code/demo.js'
 
 
@@ -17,6 +18,13 @@ const legendItems = ref([
   { label: '沟渠', checked: false },
   { label: '农桥', checked: false },
   { label: '其他', checked: false },
+]);
+const legendItems1 = ref([
+  { label: '田坎', checked: false },
+  { label: '农沟', checked: false },
+  { label: '池塘', checked: false },
+  { label: '机耕路', checked: false },
+  { label: '汇车口', checked: false },
 ]);
 const showRIGHT = ref(true)
 const showBtn3 = ref(true)
@@ -49,6 +57,13 @@ const toLeft=()=>{
         </div>       
         </div>
         <div class="right">
+         <div v-if="activeBtn==='btn1'">
+          <div class="mid">
+            <MapMost/>
+            <!--导航框-->
+         <div class="zhizhen-container" :class="{'expanded':showRIGHT}">
+          <img src="/public/textures/zhizhen.png" class="zhizhen"/>
+        </div>
             <div class="tushi">
           <span class="tu">图例</span>
           <ul class="legend-list">
@@ -63,11 +78,7 @@ const toLeft=()=>{
          </li>
         </ul>
         </div>
-         <!-- 导航栏-->
-         <div class="zhizhen-container" :class="{'expanded':showRIGHT}">
-          <img src="/public/textures/zhizhen.png" class="zhizhen"/>
-        </div>
-        <!-- 右侧信息栏 -->
+            <!-- 右侧信息栏 -->
          <img v-if="showBtn3" src="/public/textures/bg1.png"
               alt="回收信息栏"
               class="btn3" 
@@ -77,15 +88,50 @@ const toLeft=()=>{
               class="btn4" 
               @click="toLeft"></img>
         <div class="tupian" v-if="showRIGHT"></div>
-         <div v-if="activeBtn==='btn1'">
-          <div class="mid">
-            <MapMost/>
           </div>
         
           </div>
        <div v-if="activeBtn==='btn2'">
          <div class="mid">
-            <MapMost/>
+            <MapMost3/>
+            <div class="kuang">
+              <span class="cailiao">材料比选</span>
+              <button class="btn5">
+                <img src="/public/textures/tu.png" class="kuang1"/>
+                <span class="title1">土坎</span>
+                <span>成本低，易冲刷</span>
+              </button>
+               <button class="btn6">
+                <img src="/public/textures/gan.png"  class="kuang2"/>
+                <span class="title2">干砌石坎</span>
+                <span>透水性强，施工简便</span>
+              </button>
+               <button class="btn6">
+                <img src="/public/textures/jiang.png" class="kuang3"/>
+                <span class="title3">浆砌石坎</span>
+                <span>耐久好，成本高</span>
+              </button>
+               <button class="btn6">
+                <img src="/public/textures/zhuan.png" alt="kuang" class="kuang1"/>
+                <span class="title4">砖砌石坎</span>
+                <span>特殊地形/景观需求</span>
+              </button>
+
+            </div>
+            <div class="tushi">
+          <span class="tu">模型图层</span>
+          <ul class="legend-list">
+          <li v-for="item in legendItems1" :key="item.label">
+          <input 
+          type="checkbox" 
+          :id="item.label" 
+          v-model="item.checked" 
+          class="custom-checkbox"
+        >
+        <label :for="item.label">{{ item.label }}</label>
+         </li>
+        </ul>
+        </div>
           </div>
       </div>
       </div>
@@ -99,7 +145,26 @@ const toLeft=()=>{
   width: 100%;
   height: 100%;
 }
-
+button{
+  width:100%;
+  height:20%;
+  background-color: transparent;
+  border: none;
+}
+.cailiao{
+  display: inline-block;
+  background-color: #1770f5 ;
+}
+.kuang{
+   background-color:#fff ;
+  position:absolute;
+  top: 38%;
+  left: 1%;
+  border-radius: 4px;
+  width: 12%;
+  height: 34%;
+  z-index: 10;
+}
 .text_{
   font-size: 24px;
   color: #fff;
