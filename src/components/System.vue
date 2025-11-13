@@ -48,7 +48,7 @@ const toggleInfoPanel = () => {
         <MapMost2/>
       </div>
       <div v-if="activeBtn==='btn2'">
-        
+        <MapMost3/>
       </div>
       
     </div>

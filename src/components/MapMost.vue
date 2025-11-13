@@ -1,6 +1,22 @@
 <script setup>
-import { onMounted } from 'vue';
+import { onMounted, watch, ref } from 'vue'; // 补充导入 ref 函数
+
+const props = defineProps({
+  legendStates: {
+    type: Object,
+    default: () => ({})
+  }
+});
 let map = null;
+const mapLoaded = ref(false);
+const LAYER_CONFIG = {
+  '水闸': { id: 'water-gate-layer', imageId: 'photo1', coordinates: [119.55905, 32.84950] },
+  '排湿站': { id: 'drainage-layer', imageId: 'photo2', coordinates: [119.55195, 32.84690] },
+  '泵站': { id: 'pump-layer', imageId: 'photo3', coordinates: [119.5458, 32.8532] },
+  '沟渠': { id: 'ditch-layer', imageId: 'photo4', coordinates: [119.5550, 32.8480] },
+  '农桥': { id: 'farm-bridge-layer', imageId: 'photo5', coordinates: [119.5520, 32.8490] },
+  '其他': { id: 'other-layer', imageId: 'photo6', coordinates: [119.5500, 32.8470] }
+};
 const emit = defineEmits(['map-ready']);
 
 onMounted(() => {
@@ -23,9 +39,6 @@ onMounted(() => {
       },
     ],
   };
-
-  try {
-    // 初始化地图
     map = new mapmost.Map({
       container: 'map', 
       style: style,
@@ -34,7 +47,7 @@ onMounted(() => {
       pitch: 0,
       bearing: -3,
       maxzoom: 22,
-      userId: '318620cd8026601049c7531012f305ad3397823d34f785cf74b141b77a138c7a', // 授权码
+      userId: '318620cd8026601049c7531012f305ad3397823d34f785cf74b141b77a138c7a',
       env3D: {
         envMap: '/public/textures/farmland_overcast_1k.hdr',
         defaultLights: true,
@@ -43,20 +56,16 @@ onMounted(() => {
     });
     const THREE = mapmost.THREE;
 
-    // 添加图层加载完成事件监听
     map.on('layer.load', function(e) {
       console.log('图层加载完成:', e.layer.id);
     });
     
-    // 添加图层错误事件监听
     map.on('layer.error', function(e) {
       console.error('图层加载错误:', e);
     });
 
-    // 地图加载完成后添加模型图层
-    map.on('load', function () { // 【1】map.on('load') 回调开始
+    map.on('load', () => {
       try {
-        // 添加GeoJSON数据源
         map.addSource('model', {
           type: 'geojson',
           data: '/public/textures/nong.geojson'
@@ -72,21 +81,16 @@ onMounted(() => {
         })
         
 
-        // 图片标记层配置
         const images = [
           { id: 'photo1', url: '/textures/1.png' },
           { id: 'photo2', url: '/textures/2.png' },
           { id: 'photo3', url: '/textures/3.png' },
           { id: 'photo4', url: '/textures/4.png' },
           { id: 'photo5', url: '/textures/5.png' },
-          { id: 'photo6', url: '/textures/6.png' },
-          { id: 'photo7', url: '/textures/4.png' },
-          { id: 'photo8', url: '/textures/3.png' },
-          { id: 'photo9', url: '/textures/1.png' }
+          { id: 'photo6', url: '/textures/6.png' }
         ];
 
-        // 批量加载图片
-        const loadImagePromises = images.map(img => {
+        const loadPromises = images.map(img => {
           return new Promise((resolve, reject) => {
             map.loadImage(img.url, (err, image) => {
               if (err) {
@@ -100,93 +104,62 @@ onMounted(() => {
           });
         });
 
-        // 图片加载完成后添加标记
-        Promise.all(loadImagePromises).then(() => {
-          const markerData = {
+        Promise.all(loadPromises).then(() => {
+  
+        Object.values(LAYER_CONFIG).forEach(config => {
+        map.addSource(config.id + '-source', {
+          type: 'geojson',
+          data: {
             type: 'FeatureCollection',
-            features: [
-              {
-                type: 'Feature',
-                geometry: { type: 'Point', coordinates: [119.54930,32.84950] },
-                properties: { imageId: 'photo1' }
-              },
-              {
-                type: 'Feature',
-                geometry: { type: 'Point', coordinates: [119.55195, 32.84690] },
-                properties: { imageId: 'photo2' }
-              },
-              {
-                type: 'Feature',
-                geometry: { type: 'Point', coordinates: [119.5538, 32.8492] },
-                properties: { imageId: 'photo3' }
-              },
-              {
-                type: 'Feature',
-                geometry: { type: 'Point', coordinates: [119.55233, 32.84850] },
-                properties: { imageId: 'photo4' }
-              },
-              {
-                type: 'Feature',
-                geometry: { type: 'Point', coordinates: [119.55295, 32.84799] },
-                properties: { imageId: 'photo5' }
-              },
-              {
-                type: 'Feature',
-                geometry: { type: 'Point', coordinates: [ 119.55245, 32.84750] },
-                properties: { imageId: 'photo6' }
-              },
-              {
-                type: 'Feature',
-                geometry: { type: 'Point', coordinates: [119.55095, 32.84750] },
-                properties: { imageId: 'photo7' }
-              },
-              {
-                type: 'Feature',
-                geometry: { type: 'Point', coordinates: [119.54995, 32.84830] },
-                properties: { imageId: 'photo8' }
-              },
-              {
-                type: 'Feature',
-                geometry: { type: 'Point', coordinates: [119.55475,32.84690] },
-                properties: { imageId: 'photo9' }
-              }
-            ]
-          };
-
-          map.addSource('multi-photos', { type: 'geojson', data: markerData });
+            features: [{
+              type: 'Feature',
+              geometry: { type: 'Point', coordinates: config.coordinates },
+              properties: { imageId: config.imageId }
+            }]
+          }
+        });
           map.addLayer({
-            id: 'multi-photos-layer',
+            id: config.id,
             type: 'symbol',
-            source: 'multi-photos',
+            source: config.id + '-source',
             layout: {
               'icon-image': ['get', 'imageId'],
               'icon-size': [
                 'interpolate', ['linear'], ['zoom'],
-                15, 0.5,
+                15, 0.9,
                 20, 1.2,
-                22, 3
+                22, 10
               ],
               'icon-allow-overlap': true,
-              'icon-ignore-placement': true
+              'icon-ignore-placement': true,
+              'visibility': 'none'
             }
-          });
-
-          console.log('多图片标记层加载完成');
-          emit('map-ready');
-        }).catch(err => {
-          console.error('图片加载失败:', err);
-          emit('map-ready');
+          }); 
         });
-
-      } catch (error) {
-        console.error('在地图加载完成后添加图层时出错:', error);
+      
+      updateLayersVisibility(props.legendStates);
+        });
+      } catch (error) {  // 添加 catch 块捕获异常
+        console.error('地图加载过程中发生错误:', error);
       }
     }); 
-
-  } catch (error) {
-    console.error('地图初始化或图层添加失败:', error); // 原错误指向的 187 行
-  } 
 }); 
+const updateLayersVisibility = (states) => {
+  if (!map) return;
+  Object.entries(states).forEach(([label, isChecked]) => {
+    const config = LAYER_CONFIG[label];
+    if (config && map.getLayer(config.id)) {
+      map.setLayoutProperty(config.id, 'visibility', isChecked ? 'visible' : 'none');
+    }
+  });
+};
+watch(
+  () => props.legendStates,
+  (newStates) => {
+    updateLayersVisibility(newStates);
+  },
+  { deep: true }
+);
 </script>
 <template>
   <div class="map-container" id="map"></div>

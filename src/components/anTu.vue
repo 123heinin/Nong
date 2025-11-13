@@ -4,21 +4,32 @@ import MapMost3 from './MapMost3.vue'
 import { setupButtonInteractions } from '../code/demo.js'
 
 
-import { onMounted,onUnmounted,ref } from 'vue'
+import { onMounted,onUnmounted,ref,computed } from 'vue'
 
 const activeBtn = ref('btn1');
 const handleBtnClick = (btnId) => {
   activeBtn.value = btnId;
 }
+const activeBtn1 = ref('btn1');
+const handleBtnClick1 = (btnId) => {
+  activeBtn1.value = btnId;
+}
 const showInfoPanel = ref(true);
 const legendItems = ref([
-  { label: '水闸', checked: true },
-  { label: '排灌站', checked: false },
+  { label: '水闸', checked: false },
+  { label: '排湿站', checked: false },
   { label: '泵站', checked: false },
   { label: '沟渠', checked: false },
   { label: '农桥', checked: false },
   { label: '其他', checked: false },
 ]);
+//增加计算属性
+const legendStates = computed(() => {
+  return legendItems.value.reduce((obj, item) => {
+    obj[item.label] = item.checked; 
+    return obj;
+  }, {});
+});
 const legendItems1 = ref([
   { label: '田坎', checked: false },
   { label: '农沟', checked: false },
@@ -26,6 +37,11 @@ const legendItems1 = ref([
   { label: '机耕路', checked: false },
   { label: '汇车口', checked: false },
 ]);
+const showKuang = computed(() => {
+  const tiankanItem = legendItems1.value.find(item => item.label === '田坎');
+  return tiankanItem ? tiankanItem.checked : false;
+});
+
 const showRIGHT = ref(true)
 const showBtn3 = ref(true)
 
@@ -59,12 +75,12 @@ const toLeft=()=>{
         <div class="right">
          <div v-if="activeBtn==='btn1'">
           <div class="mid">
-            <MapMost/>
+            <MapMost :legend-states="legendStates"/>
             <!--导航框-->
          <div class="zhizhen-container" :class="{'expanded':showRIGHT}">
           <img src="/public/textures/zhizhen.png" class="zhizhen"/>
         </div>
-            <div class="tushi">
+            <div class="tushi1">
           <span class="tu">图例</span>
           <ul class="legend-list">
           <li v-for="item in legendItems" :key="item.label">
@@ -94,31 +110,31 @@ const toLeft=()=>{
        <div v-if="activeBtn==='btn2'">
          <div class="mid">
             <MapMost3/>
-            <div class="kuang">
+            <div class="kuang" v-show="showKuang">
               <span class="cailiao">材料比选</span>
-              <button class="btn5">
+              <button class="btn5" :class="{active:activeBtn1==='btn5'}" @click="handleBtnClick1('btn5')">
                 <img src="/public/textures/tu.png" class="kuang1"/>
                 <span class="title1">土坎</span>
-                <span>成本低，易冲刷</span>
+                <span class="wenben1">成本低，易冲刷</span>
               </button>
-               <button class="btn6">
+               <button class="btn6" :class="{active:activeBtn1==='btn6'}" @click="handleBtnClick1('btn6')">
                 <img src="/public/textures/gan.png"  class="kuang2"/>
                 <span class="title2">干砌石坎</span>
-                <span>透水性强，施工简便</span>
+                <span class="wenben2">透水性强，施工简便</span>
               </button>
-               <button class="btn6">
+               <button class="btn7" :class="{active:activeBtn1==='btn7'}" @click="handleBtnClick1('btn7')">
                 <img src="/public/textures/jiang.png" class="kuang3"/>
                 <span class="title3">浆砌石坎</span>
-                <span>耐久好，成本高</span>
+                <span class="wenben3">耐久好，成本高</span>
               </button>
-               <button class="btn6">
-                <img src="/public/textures/zhuan.png" alt="kuang" class="kuang1"/>
+               <button class="btn8" :class="{active:activeBtn1==='btn8'}" @click="handleBtnClick1('btn8')">
+                <img src="/public/textures/zhuan.png" class="kuang4"/>
                 <span class="title4">砖砌石坎</span>
-                <span>特殊地形/景观需求</span>
+                <span class="wenben4">特殊地形/景观需求</span>
               </button>
 
             </div>
-            <div class="tushi">
+            <div class="tushi2">
           <span class="tu">模型图层</span>
           <ul class="legend-list">
           <li v-for="item in legendItems1" :key="item.label">
@@ -135,7 +151,7 @@ const toLeft=()=>{
           </div>
       </div>
       </div>
-         <!-- <MapMost @map-ready="handleMapReady" /> -->
+        
     </div>
     
 </template>
@@ -151,18 +167,51 @@ button{
   background-color: transparent;
   border: none;
 }
+.kuang1,.kuang2,.kuang3,.kuang4{
+  float: left;
+  margin-left: 7%;
+  margin-right: -5%;
+  overflow: hidden;
+  width: 25%;
+  height: 75%;
+  left: 2%;
+}
+.title1,.title2,.title3,.title4{
+  display:block;
+  width: 62%;
+  float: left;
+  text-align: left;
+  margin-left: 8%;
+  font-size: 16px;
+  font-weight: bold;
+  color: rgb(0, 0, 0);
+}
+.wenben1,.wenben2,.wenben3,.wenben4{
+  float: left;
+  margin-left: 8%;
+  display: block;
+  font-size: 12px;
+  color: rgb(102, 102, 102);
+}
 .cailiao{
+  text-align: left;
+  padding-left: 15px;
+  border-radius: 4px 4px 0 0;
   display: inline-block;
+  height: 10%;
+  width: 92.7%;
+  color: #fff;
   background-color: #1770f5 ;
+  padding-top: 9px;
 }
 .kuang{
-   background-color:#fff ;
+  background-color:#fff ;
   position:absolute;
-  top: 38%;
+  top: 43%;
   left: 1%;
   border-radius: 4px;
   width: 12%;
-  height: 34%;
+  height: 31%;
   z-index: 10;
 }
 .text_{
@@ -197,7 +246,12 @@ button{
   background-size: cover;
   background-repeat: no-repeat;
 }
-
+.btn5.active,.btn6.active,.btn7.active,.btn8.active{
+  background-image: url(/public/textures/click.png);
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+}
 .icon1 ,.icon2{
   display: inline-block;
   width: 20px;
@@ -234,7 +288,7 @@ button{
   height: 93%;
   left: 13%;
 }
-.tushi{
+.tushi1{
   position: absolute;
   top:75%;
   left:1%;
@@ -256,6 +310,16 @@ button{
   border-top-left-radius: 4px;
   border-top-right-radius: 4px;
 }
+.tushi2{
+  position: absolute;
+  top:77%;
+  left:1%;
+  width:120px;
+  height:198px;
+  background-color:#fff;
+  z-index: 10;
+  border-radius: 4px;
+}
 .legend-list {
   list-style: none;
   padding: 10px 0px 0px 15px;
@@ -273,9 +337,9 @@ button{
 .custom-checkbox {
   appearance: none;
   -webkit-appearance: none;
-  width: 16px;
-  height: 16px;
-  border: 2px solid #1770f5; /* 蓝色边框，可自定义 */
+  width: 15px;
+  height: 15px;
+  border: 2.4px solid #1770f5; /* 蓝色边框，可自定义 */
   margin-right: 8px;
   margin-left: 3px;
   outline: none;
@@ -291,10 +355,10 @@ button{
 .custom-checkbox:checked::after {
   content: "✓";
   color: #fff;
-  font-size: 12px;
+  font-size: 13px;
   position: absolute;
-  bottom: -1px;
-  left: 3px;
+  bottom: -2px;
+  left: 1.4px;
 }
 .legend-list label {
   font-size: 14px;

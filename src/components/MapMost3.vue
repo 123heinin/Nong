@@ -1,5 +1,6 @@
 <script setup>
 import { onMounted } from 'vue';
+const emit = defineEmits(['map-ready']);
 let map = null;
 onMounted(() => {
   const style = {
