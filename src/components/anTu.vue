@@ -1,10 +1,10 @@
 <script setup>
 import MapMost from './MapMost.vue' 
 import MapMost3 from './MapMost3.vue'
-import { setupButtonInteractions } from '../code/demo.js'
 
+import { onMounted, onUnmounted, ref, computed, watch } from 'vue'
 
-import { onMounted,onUnmounted,ref,computed } from 'vue'
+const mapMost3Ref = ref(null);
 
 const activeBtn = ref('btn1');
 const handleBtnClick = (btnId) => {
@@ -14,6 +14,30 @@ const activeBtn1 = ref('btn1');
 const handleBtnClick1 = (btnId) => {
   activeBtn1.value = btnId;
 }
+// 新增：材料选择事件处理
+const handleMaterialSelect = (materialType) => {
+  if (!mapMost3Ref.value) return;
+  
+  // 根据选择的材料类型加载对应的FBX模型
+  let modelUrl = '';
+  switch(materialType) {
+    case 'btn5':
+      modelUrl = '/src/assets/demo/Fin_TK_1.FBX'; // 土坎模型
+      break;
+    case 'btn6':
+      modelUrl = '/src/assets/demo/Fin_TK_2.FBX'; // 干砌石坎模型
+      break;
+    case 'btn7':
+      modelUrl = '/src/assets/demo/Fin_TK_3.FBX'; // 浆砌石坎模型
+      break;
+    default:
+      return;
+  }
+  
+  // 调用MapMost3组件更新田坎模型
+  mapMost3Ref.value.updateTiankanModel(modelUrl);
+}
+
 const showInfoPanel = ref(true);
 const legendItems = ref([
   { label: '水闸', checked: false },
@@ -41,7 +65,30 @@ const showKuang = computed(() => {
   const tiankanItem = legendItems1.value.find(item => item.label === '田坎');
   return tiankanItem ? tiankanItem.checked : false;
 });
-
+const modelViewSettings = {
+  '田坎': { zoom: 16.5, pitch: 20 },    // 田坎模型视角
+  '农沟': { zoom: 16.2, pitch: 15 },    // 农沟模型视角
+  '池塘': { zoom: 17.0, pitch: 25 }     // 池塘模型视角
+};
+watch(
+  () => legendItems1.value,
+  (newVal) => {
+    if (mapMost3Ref.value) {
+      // 打印勾选状态，调试是否正确捕获
+      const checkedItems = newVal.filter(item => item.checked).map(item => item.label);
+      console.log("当前勾选项:", checkedItems);
+      
+      // 调用地图组件更新方法
+      mapMost3Ref.value.updateModelsVisibility(checkedItems);
+       const lastCheckedItem = checkedItems[checkedItems.length - 1];
+      if (lastCheckedItem && modelViewSettings[lastCheckedItem]) {
+        const { zoom, pitch } = modelViewSettings[lastCheckedItem];
+        mapMost3Ref.value.setMapView(zoom, pitch);
+      }
+    }
+  },
+  { deep: true }
+);
 const showRIGHT = ref(true)
 const showBtn3 = ref(true)
 
@@ -109,20 +156,24 @@ const toLeft=()=>{
           </div>
        <div v-if="activeBtn==='btn2'">
          <div class="mid">
-            <MapMost3/>
+            <MapMost3 ref="mapMost3Ref"/>
             <div class="kuang" v-show="showKuang">
-              <span class="cailiao">材料比选</span>
-              <button class="btn5" :class="{active:activeBtn1==='btn5'}" @click="handleBtnClick1('btn5')">
+              <span class="cailiao">&nbsp&nbsp&nbsp材料比选</span>
+              <!-- 修改：添加材料选择事件 -->
+              <button class="btn5" :class="{active:activeBtn1==='btn5'}" 
+                @click="handleBtnClick1('btn5'); handleMaterialSelect('btn5')">
                 <img src="/public/textures/tu.png" class="kuang1"/>
                 <span class="title1">土坎</span>
                 <span class="wenben1">成本低，易冲刷</span>
               </button>
-               <button class="btn6" :class="{active:activeBtn1==='btn6'}" @click="handleBtnClick1('btn6')">
+               <button class="btn6" :class="{active:activeBtn1==='btn6'}" 
+                @click="handleBtnClick1('btn6'); handleMaterialSelect('btn6')">
                 <img src="/public/textures/gan.png"  class="kuang2"/>
                 <span class="title2">干砌石坎</span>
                 <span class="wenben2">透水性强，施工简便</span>
               </button>
-               <button class="btn7" :class="{active:activeBtn1==='btn7'}" @click="handleBtnClick1('btn7')">
+               <button class="btn7" :class="{active:activeBtn1==='btn7'}" 
+                @click="handleBtnClick1('btn7'); handleMaterialSelect('btn7')">
                 <img src="/public/textures/jiang.png" class="kuang3"/>
                 <span class="title3">浆砌石坎</span>
                 <span class="wenben3">耐久好，成本高</span>
@@ -157,6 +208,7 @@ const toLeft=()=>{
 </template>
 
 <style scoped >
+/* 样式部分保持不变 */
 .container {
   width: 100%;
   height: 100%;
@@ -195,11 +247,10 @@ button{
 }
 .cailiao{
   text-align: left;
-  padding-left: 15px;
   border-radius: 4px 4px 0 0;
   display: inline-block;
   height: 10%;
-  width: 92.7%;
+  width: 100%;
   color: #fff;
   background-color: #1770f5 ;
   padding-top: 9px;

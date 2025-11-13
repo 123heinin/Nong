@@ -58,7 +58,7 @@ onMounted(() => {
         const models_obj = [
           "/src/assets/demo/Fin_CT_1.FBX",
           "/src/assets/demo/Fin_HC_1.FBX",
-          "/src/assets/demo/Fin_JCY_1.FBX",
+          "/src/assets/demo/Fin_JCY_1(1).FBX",
           "/src/assets/demo/Fin_Lu_1.FBX",
           "/src/assets/demo/Fin_NG_1.FBX",
           "/src/assets/demo/Fin_NT_1.FBX",
@@ -77,7 +77,7 @@ onMounted(() => {
         console.log('模型图层已添加');
 
         // 添加图片标记层（修复异步回调闭合）
-        map.loadImage('/public/textures/111.png', (err, img) => {
+        map.loadImage('/public/textures/qihou.png', (err, img) => {
           if (err) {
             console.error('图片加载失败:', err);
             return;
@@ -108,6 +108,14 @@ onMounted(() => {
               geometry: {
                 type: 'Point',
                 coordinates: [119.54695,32.84830] 
+              },
+              properties: { icon: 'qh-marker' }
+            },
+          {
+              type: 'Feature',
+              geometry: {
+                type: 'Point',
+                coordinates: [119.54595,32.84730] 
               },
               properties: { icon: 'qh-marker' }
             }]
