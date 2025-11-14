@@ -30,7 +30,7 @@ onMounted(() => {
       maxzoom: 22,
       userId: '318620cd8026601049c7531012f305ad3397823d34f785cf74b141b77a138c7a',
       env3D: {
-        envMap: '/public/textures/farmland_overcast_1k.hdr',
+        // envMap: '/public/textures/farmland_overcast_1k.hdr',
         defaultLights: true,
         exposure: 0.5
       }
@@ -38,6 +38,38 @@ onMounted(() => {
 
     map.on('load', function () {
       try {
+         map.addLayer({
+      id: 'sky',
+      type: 'mapmost_sky',
+      enableCloud: true,
+      paint: {
+        'sky-url': '/public/textures/sky.png',
+        'sky-angle': 0,
+        'sky-exposure': 1,
+        'sky-opacity': [
+          'interpolate',
+          ['linear'],
+          ['zoom'],
+          0,
+          0,
+          5,
+          0.3,
+          8,
+          1,
+        ],
+        'sky-type': 'atmosphere',
+        'sky-atmosphere-sun': [227.02725700614292, 110.95561210040023],
+        'sky-atmosphere-sun-intensity': 5,
+      },
+    });
+         const TILESET_URL = "http://192.168.100.199:8000/tileset.json";
+            map.addLayer(
+                {
+                    id: 'tile-3d-layer',
+                    type: "3DTiles",
+                    data: TILESET_URL,
+                }
+            );
         // 1. 定义所有模型（默认模型 + 其他模型）
         const models_obj = [
           { id: "default_model", url: "/src/assets/demo/Fin_NT_1.FBX", type: "默认", visible: true },
@@ -52,7 +84,8 @@ onMounted(() => {
         // 2. 初始添加默认模型（农田模型）
         addModelLayer(models_obj[0]);
         modelLayerIds.value = [`model_${models_obj[0].id}`];
-
+         // 添加模型点击事件监听器，实现平滑缩放
+        setupModelClickEvents();
         emit('map-ready');
       } catch (error) {
         console.error('地图加载失败:', error);
@@ -62,7 +95,42 @@ onMounted(() => {
     console.error('地图初始化失败:', error);
   }
 });
-
+const setupModelClickEvents = () => {
+  if (!map) return;
+  
+  // 监听地图点击事件
+  map.on('click', function(e) {
+    // 检测点击的是否为模型
+    const features = map.queryRenderedFeatures(e.point, {
+      layers: modelLayerIds.value // 仅检查模型图层
+    });
+    
+    if (features && features.length > 0) {
+      // 获取模型的中心坐标
+      const centerCoords = [119.55382, 32.84981]; // 模型中心点坐标
+      const targetZoom = 18; // 目标缩放级别
+      
+      // 使用easeTo方法实现平滑缩放和过渡
+      map.easeTo({
+        center: centerCoords,
+        zoom: targetZoom,
+        duration: 1000, // 动画持续时间（毫秒）
+        easing: (t) => t * (2 - t), // 缓动函数，使动画更自然
+        essential: true
+      });
+      
+      console.log('模型被点击，平滑缩放至目标位置');
+    }
+  });
+  map.on('mousemove', function(e) {
+    const features = map.queryRenderedFeatures(e.point, {
+      layers: modelLayerIds.value
+    });
+    
+    // 当鼠标悬停在模型上时，更改光标样式
+    map.getCanvas().style.cursor = features.length ? 'pointer' : '';
+  });
+};
 // 添加模型图层
 const addModelLayer = (model) => {
   if (!map) return;
@@ -154,11 +222,12 @@ defineExpose({
   },
     setMapView(zoomLevel, pitchAngle) {
     if (!map) return;
-    
-    // 设置缩放级别（zoom）和倾斜角度（pitch）
-    map.setZoom(zoomLevel);
-    map.setPitch(pitchAngle);
-    
+     map.easeTo({
+      zoom: zoomLevel,
+      pitch: pitchAngle,
+      duration: 1000,
+      easing: (t) => t * (2 - t)
+    });
     console.log(`地图视角已更新：缩放=${zoomLevel}, 倾斜=${pitchAngle}°`);
   }
 

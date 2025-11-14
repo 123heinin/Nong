@@ -1,7 +1,43 @@
 <script setup>
-import { onMounted } from 'vue';
+import { ref, onMounted } from 'vue';
 const emit = defineEmits(['map-ready']);
 let map = null;
+
+// 响应式数据
+const currentPage = ref(1); // 假设当前页码为1，可以根据实际情况修改
+const currentImage = ref('/public/textures/dw.png'); // 可以根据实际情况修改
+
+// 点击查看地图按钮时触发的方法
+const toggleImage = () => {
+  console.log('点击了查看地图按钮');
+  
+  // 平滑放大地图并切换中心点
+  if (map) {
+    try {
+      // 使用easeTo方法进行平滑过渡
+      if (map.easeTo) {
+        map.easeTo({
+          center: [119.5512, 32.8478], // 目标中心点
+          zoom: 18, // 放大到的固定缩放级别
+          duration: 1000 // 动画持续时间（毫秒）
+        });
+      } 
+      // 兼容flyTo方法
+      else if (map.flyTo) {
+        map.flyTo({
+          center: [119.5512, 32.8478],
+          zoom: 18,
+          duration: 1000
+        });
+      }
+      console.log('地图已平滑放大并切换中心点');
+    } catch (error) {
+      console.error('地图缩放失败:', error);
+    }
+  } else {
+    console.warn('地图尚未初始化');
+  }
+};
 
 onMounted(() => {
   const style = {
@@ -36,7 +72,6 @@ onMounted(() => {
       maxzoom: 22,
       userId: '318620cd8026601049c7531012f305ad3397823d34f785cf74b141b77a138c7a',
       env3D: {
-        envMap: '/public/textures/farmland_overcast_1k.hdr',
         defaultLights: true,
         exposure: 0.5
       }
@@ -54,7 +89,30 @@ onMounted(() => {
           type: 'geojson',
           data: '/public/textures/nong.geojson'
         });
-
+         map.addLayer({
+      id: 'sky',
+      type: 'mapmost_sky',
+      enableCloud: true,
+      paint: {
+        'sky-url': '/public/textures/sky.png',
+        'sky-angle': 0,
+        'sky-exposure': 1,
+        'sky-opacity': [
+          'interpolate',
+          ['linear'],
+          ['zoom'],
+          0,
+          0,
+          5,
+          0.3,
+          8,
+          1,
+        ],
+        'sky-type': 'atmosphere',
+        'sky-atmosphere-sun': [227.02725700614292, 110.95561210040023],
+        'sky-atmosphere-sun-intensity': 5,
+      },
+    });
         const models_obj = [
           "/src/assets/demo/Fin_CT_1.FBX",
           "/src/assets/demo/Fin_HC_1.FBX",
@@ -76,7 +134,7 @@ onMounted(() => {
         });
         console.log('模型图层已添加');
 
-        // 添加图片标记层（修复异步回调闭合）
+        // 添加图片标记层
         map.loadImage('/public/textures/dw.png', (err, img) => {
           if (err) {
             console.error('图片加载失败:', err);
@@ -88,29 +146,30 @@ onMounted(() => {
             type: 'FeatureCollection',
             features: [
               {
-              type: 'Feature',
-              geometry: {
-                type: 'Point',
-                coordinates: [119.5512, 32.8478] // 替换为实际坐标
+                type: 'Feature',
+                geometry: {
+                  type: 'Point',
+                  coordinates: [119.5512, 32.8478] // 替换为实际坐标
+                },
+                properties: { icon: 'dw-marker' }
               },
-              properties: { icon: 'dw-marker' }
-            },
               {
-              type: 'Feature',
-              geometry: {
-                type: 'Point',
-                coordinates: [119.55295,32.84930] // 替换为实际坐标
+                type: 'Feature',
+                geometry: {
+                  type: 'Point',
+                  coordinates: [119.55295, 32.84930] // 替换为实际坐标
+                },
+                properties: { icon: 'dw-marker' }
               },
-              properties: { icon: 'dw-marker' }
-            }
-          ,{
-              type: 'Feature',
-              geometry: {
-                type: 'Point',
-                coordinates: [119.54695,32.84830] // 替换为实际坐标
-              },
-              properties: { icon: 'dw-marker' }
-            }]
+              {
+                type: 'Feature',
+                geometry: {
+                  type: 'Point',
+                  coordinates: [119.54695, 32.84830] // 替换为实际坐标
+                },
+                properties: { icon: 'dw-marker' }
+              }
+            ]
           };
 
           map.addSource('dw-markers', { type: 'geojson', data: markerData });
@@ -126,17 +185,17 @@ onMounted(() => {
           });
 
           emit('map-ready'); // 图片加载完成后触发事件
-        }); // 确保异步回调正确闭合
+        });
 
       } catch (error) {
         console.error('添加图层时出错:', error);
       }
-    }); // 确保 map.on('load') 回调闭合
+    });
 
   } catch (error) {
     console.error('地图初始化失败:', error);
   }
-}); // 确保 onMounted 回调闭合
+});
 </script>
 
 <template>

@@ -1,11 +1,8 @@
 <script setup>
-// import { setupButtonInteractions } from '../code/business.js'
+
 import { ref,onMounted } from 'vue';
 
 import MapMost1 from './MapMost1.vue';
-// onMounted(() => {
-//   setupButtonInteractions();
-// });
 
 const activeBtn = ref('btn1');
 const handleBtnClick = (btnId) => {
@@ -58,7 +55,7 @@ const toggleImage = () => {
         <img src="/public/textures/anTu.png" alt="一张图" class="beijing">
       </div>
       <div v-else-if="activeBtn==='btn2'">
-        <!-- <MapMost1/> -->
+        <MapMost1/>
 
           <img v-if="showInfoPanel" src="/public/textures/bg1.png"
               alt="回收信息栏"

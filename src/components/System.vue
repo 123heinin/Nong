@@ -2,7 +2,7 @@
 
 import { ref,onMounted } from 'vue';
 import MapMost2 from './MapMost2.vue' 
-
+import MapMost4 from './MapMost4.vue' 
 const activeBtn = ref('btn1');
 const handleBtnClick = (btnId) => {
   activeBtn.value = btnId;
@@ -48,7 +48,7 @@ const toggleInfoPanel = () => {
         <MapMost2/>
       </div>
       <div v-if="activeBtn==='btn2'">
-        <MapMost3/>
+        <MapMost4/>
       </div>
       
     </div>

@@ -36,7 +36,7 @@ onMounted(() => {
       maxzoom: 22,
       userId: '318620cd8026601049c7531012f305ad3397823d34f785cf74b141b77a138c7a',
       env3D: {
-        envMap: '/public/textures/farmland_overcast_1k.hdr',
+        // envMap: '/public/textures/farmland_overcast_1k.hdr',
         defaultLights: true,
         exposure: 0.5
       }
@@ -54,11 +54,43 @@ onMounted(() => {
           type: 'geojson',
           data: '/public/textures/nong.geojson'
         });
-
+          map.addLayer({
+      id: 'sky',
+      type: 'mapmost_sky',
+      enableCloud: true,
+      paint: {
+        'sky-url': '/public/textures/sky.png',
+        'sky-angle': 0,
+        'sky-exposure': 1,
+        'sky-opacity': [
+          'interpolate',
+          ['linear'],
+          ['zoom'],
+          0,
+          0,
+          5,
+          0.3,
+          8,
+          1,
+        ],
+        'sky-type': 'atmosphere',
+        'sky-atmosphere-sun': [227.02725700614292, 110.95561210040023],
+        'sky-atmosphere-sun-intensity': 5,
+      },
+    });
+        //  const TILESET_URL = "http://192.168.100.199:8000/tileset.json";
+        //     map.addLayer(
+        //         {
+        //             id: 'tile-3d-layer',
+        //             type: "3DTiles",
+        //             data: TILESET_URL,
+        //         }
+        //     );
         const models_obj = [
           "/src/assets/demo/Fin_CT_1.FBX",
           "/src/assets/demo/Fin_HC_1.FBX",
           "/src/assets/demo/Fin_JCY_1(1).FBX",
+           "/src/assets/demo/Fin_JCY_2(1).FBX",
           "/src/assets/demo/Fin_Lu_1.FBX",
           "/src/assets/demo/Fin_NG_1.FBX",
           "/src/assets/demo/Fin_NT_1.FBX",
@@ -76,7 +108,7 @@ onMounted(() => {
         });
         console.log('模型图层已添加');
 
-        // 添加图片标记层（修复异步回调闭合）
+        // 添加图片标记层
         map.loadImage('/public/textures/qihou.png', (err, img) => {
           if (err) {
             console.error('图片加载失败:', err);
@@ -88,37 +120,38 @@ onMounted(() => {
             type: 'FeatureCollection',
             features: [
               {
-              type: 'Feature',
-              geometry: {
-                type: 'Point',
-                coordinates: [119.5512, 32.8478] // 替换为实际坐标
+                type: 'Feature',
+                geometry: {
+                  type: 'Point',
+                  coordinates: [119.5512, 32.8478] // 替换为实际坐标
+                },
+                properties: { icon: 'qh-marker' }
               },
-              properties: { icon: 'qh-marker' }
-            },
               {
-              type: 'Feature',
-              geometry: {
-                type: 'Point',
-                coordinates: [119.55295,32.84930] 
+                type: 'Feature',
+                geometry: {
+                  type: 'Point',
+                  coordinates: [119.55295, 32.84930] 
+                },
+                properties: { icon: 'qh-marker' }
               },
-              properties: { icon: 'qh-marker' }
-            }
-          ,{
-              type: 'Feature',
-              geometry: {
-                type: 'Point',
-                coordinates: [119.54695,32.84830] 
+              {
+                type: 'Feature',
+                geometry: {
+                  type: 'Point',
+                  coordinates: [119.54695, 32.84830] 
+                },
+                properties: { icon: 'qh-marker' }
               },
-              properties: { icon: 'qh-marker' }
-            },
-          {
-              type: 'Feature',
-              geometry: {
-                type: 'Point',
-                coordinates: [119.54595,32.84730] 
-              },
-              properties: { icon: 'qh-marker' }
-            }]
+              {
+                type: 'Feature',
+                geometry: {
+                  type: 'Point',
+                  coordinates: [119.54595, 32.84730] 
+                },
+                properties: { icon: 'qh-marker' }
+              }
+            ]
           };
 
           map.addSource('qh-markers', { type: 'geojson', data: markerData });
@@ -139,19 +172,72 @@ onMounted(() => {
               'icon-allow-overlap': true
             }
           });
+          
+          // 为图标添加点击事件，实现地图缩放和中心点变化
+          map.on('click', 'qh-markers-layer', (e) => {
+            if (e.features && e.features.length > 0) {
+              // 获取点击的图标坐标
+              const coordinates = e.features[0].geometry.coordinates;
+              
+              console.log('点击了图标，坐标:', coordinates);
+              
+              // 缩放到固定值并改变中心点
+              if (map.easeTo) {
+                map.easeTo({
+                  center: coordinates,
+                  zoom: 18, // 固定的缩放值
+                  duration: 1000 // 动画持续时间（毫秒）
+                });
+              } else if (map.flyTo) {
+                // 兼容可能的API差异
+                map.flyTo({
+                  center: coordinates,
+                  zoom: 18,
+                  duration: 1000
+                });
+              }
+              
+              console.log('地图缩放到固定值并更改中心点完成');
+            }
+          });
+          
+          // 添加鼠标悬停效果
+          map.on('mouseenter', 'qh-markers-layer', () => {
+            if (map.getCanvas) {
+              map.getCanvas().style.cursor = 'pointer';
+            }
+          });
 
+          // 恢复默认鼠标样式
+          map.on('mouseleave', 'qh-markers-layer', () => {
+            if (map.getCanvas) {
+              map.getCanvas().style.cursor = '';
+            }
+          });
+          
+          // 确保事件传播正常
+          map.on('click', (e) => {
+            // 如果点击的不是图标区域，不做特殊处理
+            const features = map.queryRenderedFeatures(e.point, {
+              layers: ['qh-markers-layer']
+            });
+            if (features.length === 0) {
+              console.log('点击了地图空白区域');
+            }
+          });
+          
           emit('map-ready'); // 图片加载完成后触发事件
-        }); // 确保异步回调正确闭合
+        });
 
       } catch (error) {
         console.error('添加图层时出错:', error);
       }
-    }); // 确保 map.on('load') 回调闭合
+    });
 
   } catch (error) {
     console.error('地图初始化失败:', error);
   }
-}); // 确保 onMounted 回调闭合
+});
 </script>
 
 <template>

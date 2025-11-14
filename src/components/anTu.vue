@@ -22,13 +22,13 @@ const handleMaterialSelect = (materialType) => {
   let modelUrl = '';
   switch(materialType) {
     case 'btn5':
-      modelUrl = '/src/assets/demo/Fin_TK_1.FBX'; // 土坎模型
+      modelUrl = '/src/assets/demo/Fin_TK_3.FBX'; // 土坎模型
       break;
     case 'btn6':
       modelUrl = '/src/assets/demo/Fin_TK_2.FBX'; // 干砌石坎模型
       break;
     case 'btn7':
-      modelUrl = '/src/assets/demo/Fin_TK_3.FBX'; // 浆砌石坎模型
+      modelUrl = '/src/assets/demo/Fin_TK_1.FBX'; // 浆砌石坎模型
       break;
     default:
       return;
@@ -65,11 +65,7 @@ const showKuang = computed(() => {
   const tiankanItem = legendItems1.value.find(item => item.label === '田坎');
   return tiankanItem ? tiankanItem.checked : false;
 });
-const modelViewSettings = {
-  '田坎': { zoom: 16.5, pitch: 20 },    // 田坎模型视角
-  '农沟': { zoom: 16.2, pitch: 15 },    // 农沟模型视角
-  '池塘': { zoom: 17.0, pitch: 25 }     // 池塘模型视角
-};
+const defaultView = { zoom: 18.8, pitch: 45,center: [119.54999, 32.84850] }; 
 watch(
   () => legendItems1.value,
   (newVal) => {
@@ -81,9 +77,8 @@ watch(
       // 调用地图组件更新方法
       mapMost3Ref.value.updateModelsVisibility(checkedItems);
        const lastCheckedItem = checkedItems[checkedItems.length - 1];
-      if (lastCheckedItem && modelViewSettings[lastCheckedItem]) {
-        const { zoom, pitch } = modelViewSettings[lastCheckedItem];
-        mapMost3Ref.value.setMapView(zoom, pitch);
+       if (checkedItems.length > 0) { // 仅在有勾选项时调整视角
+        mapMost3Ref.value.setMapView(defaultView.zoom, defaultView.pitch);
       }
     }
   },

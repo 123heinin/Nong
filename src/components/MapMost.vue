@@ -55,6 +55,40 @@ onMounted(() => {
       }
     });
     const THREE = mapmost.THREE;
+    map.on('load',function(){
+          map.addLayer({
+      id: 'sky',
+      type: 'mapmost_sky',
+      enableCloud: true,
+      paint: {
+        'sky-url': '/public/textures/sky.png',
+        'sky-angle': 0,
+        'sky-exposure': 1,
+        'sky-opacity': [
+          'interpolate',
+          ['linear'],
+          ['zoom'],
+          0,
+          0,
+          5,
+          0.3,
+          8,
+          1,
+        ],
+        'sky-type': 'atmosphere',
+        'sky-atmosphere-sun': [227.02725700614292, 110.95561210040023],
+        'sky-atmosphere-sun-intensity': 5,
+      },
+    });
+         const TILESET_URL = "http://192.168.100.199:8000/tileset.json";
+            map.addLayer(
+                {
+                    id: 'tile-3d-layer',
+                    type: "3DTiles",
+                    data: TILESET_URL,
+                }
+            );
+    })
 
     map.on('layer.load', function(e) {
       console.log('图层加载完成:', e.layer.id);
