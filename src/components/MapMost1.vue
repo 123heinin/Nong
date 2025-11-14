@@ -19,6 +19,7 @@ const toggleImage = () => {
         map.easeTo({
           center: [119.5512, 32.8478], // 目标中心点
           zoom: 18, // 放大到的固定缩放级别
+          pitch: 40,
           duration: 1000 // 动画持续时间（毫秒）
         });
       } 
@@ -27,6 +28,7 @@ const toggleImage = () => {
         map.flyTo({
           center: [119.5512, 32.8478],
           zoom: 18,
+          pitch: 40,
           duration: 1000
         });
       }
@@ -179,7 +181,12 @@ onMounted(() => {
             source: 'dw-markers',
             layout: {
               'icon-image': ['get', 'icon'],
-              'icon-size': 0.5,
+              'icon-size': [
+                'interpolate', ['linear'], ['zoom'],
+                15, 0.6,
+                20, 1.2,
+                22, 1.5
+              ],
               'icon-allow-overlap': true
             }
           });

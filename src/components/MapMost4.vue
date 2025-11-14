@@ -312,8 +312,8 @@ body {
   position: fixed;
   top: 0;
   left: 0;
-  width: 100%;
-  height: 100%;
+  width: 117%;
+  height: 80%;
   background-color: transparent;
   display: flex;
   justify-content: center;
