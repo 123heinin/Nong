@@ -62,14 +62,14 @@ onMounted(() => {
         'sky-atmosphere-sun-intensity': 5,
       },
     });
-         const TILESET_URL = "http://192.168.100.199:8000/tileset.json";
-            map.addLayer(
-                {
-                    id: 'tile-3d-layer',
-                    type: "3DTiles",
-                    data: TILESET_URL,
-                }
-            );
+        //  const TILESET_URL = "http://192.168.100.199:8000/tileset.json";
+        //     map.addLayer(
+        //         {
+        //             id: 'tile-3d-layer',
+        //             type: "3DTiles",
+        //             data: TILESET_URL,
+        //         }
+        //     );
         // 1. 定义所有模型（默认模型 + 其他模型）
         const models_obj = [
           { id: "default_model", url: "/src/assets/demo/Fin_NT_1.FBX", type: "默认", visible: true },

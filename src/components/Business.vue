@@ -12,14 +12,19 @@ const showInfoPanel = ref(true);
 
 // 修正事件处理函数
 const toggleInfoPanel = () => {
-  
   showInfoPanel.value = !showInfoPanel.value;  // 切换信息栏的显示状态
 };
 
 const currentPage = ref(1);
 const currentImage = ref('/textures/mr.png');
+const mapMost1Ref = ref(null);
 const toggleImage = () => {
   currentImage.value = currentImage.value === '/textures/mr.png' ? '/textures/xz.png' : '/textures/mr.png';
+   if (mapMost1Ref.value && typeof mapMost1Ref.value.toggleImage === 'function') {
+    mapMost1Ref.value.toggleImage();
+  } else {
+    console.warn('地图组件未加载或toggleImage方法不可用');
+  }
 }
  </script>
 <template>
@@ -55,7 +60,7 @@ const toggleImage = () => {
         <img src="/public/textures/anTu.png" alt="一张图" class="beijing">
       </div>
       <div v-else-if="activeBtn==='btn2'">
-        <MapMost1/>
+        <MapMost1 ref="mapMost1Ref"/>
 
           <img v-if="showInfoPanel" src="/public/textures/bg1.png"
               alt="回收信息栏"

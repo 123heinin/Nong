@@ -1,7 +1,19 @@
 <script setup>
-import { onMounted } from 'vue';
+import { onMounted, ref } from 'vue';
 const emit = defineEmits(['map-ready']);
 let map = null;
+
+// 添加响应式变量管理当前照片
+const currentPhoto = ref('');
+const showPhoto = (photoName) => {
+  currentPhoto.value = photoName;
+  document.querySelector('.photo-overlay').style.display = 'flex';
+};
+
+const hidePhoto = () => {
+  currentPhoto.value = '';
+  document.querySelector('.photo-overlay').style.display = 'none';
+};
 
 onMounted(() => {
   const style = {
@@ -143,23 +155,23 @@ onMounted(() => {
                 type: 'Feature',
                 geometry: {
                   type: 'Point',
-                  coordinates: [119.5493, 32.84830] 
+                  coordinates: [119.54900, 32.84830] 
                 },
-                properties: { icon: 'tr-marker' }
+                properties: { icon: 'tr-marker', photo: 'tb03' } // 添加photo属性
               },
               {
                 type: 'Feature',
                 geometry: {
                   type: 'Point',
-                  coordinates: [119.55420, 32.84860] 
+                  coordinates: [119.54943, 32.84880] 
                 },
-                properties: { icon: 'tr-marker' }
+                properties: { icon: 'tr-marker', photo: 'tb04' } // 添加photo属性
               },
               {
                 type: 'Feature',
                 geometry: {
                   type: 'Point',
-                  coordinates: [119.55420, 32.84860] 
+                  coordinates: [119.55400, 32.84860] 
                 },
                 properties: { icon: 'tr-marker' }
               }
@@ -177,7 +189,7 @@ onMounted(() => {
                 "interpolate",
                 ["linear"],
                 ["zoom"],
-                15, 0.5,             
+                15, 0.5,              
                 20, 1.2,            
                 22, 4    
               ],
@@ -188,8 +200,9 @@ onMounted(() => {
           // 为图标添加点击事件，实现地图缩放和中心点变化
           map.on('click', 'tr-markers-layer', (e) => {
             if (e.features && e.features.length > 0) {
-              // 获取点击的图标坐标
+              // 获取点击的图标坐标和属性
               const coordinates = e.features[0].geometry.coordinates;
+              const properties = e.features[0].properties;
               
               console.log('点击了图标，坐标:', coordinates);
               
@@ -201,6 +214,13 @@ onMounted(() => {
                   pitch: 47,
                   duration: 1000 // 动画持续时间（毫秒）
                 });
+                
+                // 地图缩放完成后显示照片
+                setTimeout(() => {
+                  if (properties.photo) {
+                    showPhoto(properties.photo);
+                  }
+                }, 1000);
               } else if (map.flyTo) {
                 // 兼容可能的API差异
                 map.flyTo({
@@ -209,6 +229,13 @@ onMounted(() => {
                   pitch: 47,
                   duration: 1000
                 });
+                
+                // 地图缩放完成后显示照片
+                setTimeout(() => {
+                  if (properties.photo) {
+                    showPhoto(properties.photo);
+                  }
+                }, 1000);
               }
               
               console.log('地图缩放到固定值并更改中心点完成');
@@ -256,6 +283,15 @@ onMounted(() => {
 
 <template>
   <div class="map-container" id="map"></div>
+  <!-- 照片显示覆盖层 -->
+  <div class="photo-overlay" style="display: none;">
+    <div class="photo-content">
+      <img :src="`/public/textures/${currentPhoto}.png`" class="photo-image" alt="照片" />
+      <div class="close-button" @click="hidePhoto">
+        <img src="/public/textures/off.png" alt="关闭" />
+      </div>
+    </div>
+  </div>
 </template>
 
 <style scoped>
@@ -269,5 +305,44 @@ body {
   top: 0;
   bottom: 0;
   width: 100%;
+}
+
+/* 照片覆盖层样式 */
+.photo-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background-color: transparent;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 1000;
+}
+
+.photo-content {
+  position: relative;
+  max-width: 80%;
+  max-height: 80%;
+}
+
+.photo-image {
+  max-width: 100%;
+  max-height: 100%;
+}
+
+.close-button {
+  position: absolute;
+  top: -1%;
+  right: 0%;
+  cursor: pointer;
+  background-color: transparent;
+  padding: 5px;
+}
+
+.close-button img {
+  width: 20px;
+  height: 20px;
 }
 </style>

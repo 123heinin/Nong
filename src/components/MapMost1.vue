@@ -196,6 +196,9 @@ onMounted(() => {
     console.error('地图初始化失败:', error);
   }
 });
+defineExpose({
+  toggleImage
+});
 </script>
 
 <template>

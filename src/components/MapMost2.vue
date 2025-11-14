@@ -1,7 +1,28 @@
 <script setup>
-import { onMounted } from 'vue';
+import { onMounted, ref } from 'vue';
 const emit = defineEmits(['map-ready']);
 let map = null;
+
+// 使用ref来管理当前显示的照片
+const currentPhoto = ref('');
+
+// 修改showPhoto函数，传入照片名称参数
+function showPhoto(photoName) {
+  currentPhoto.value = photoName;
+  const photoElement = document.getElementById('photo-overlay');
+  if (photoElement) {
+    photoElement.style.display = 'block';
+  }
+}
+
+// 添加一个函数来隐藏照片
+function hidePhoto() {
+  currentPhoto.value = '';
+  const photoElement = document.getElementById('photo-overlay');
+  if (photoElement) {
+    photoElement.style.display = 'none';
+  }
+}
 
 onMounted(() => {
   const style = {
@@ -97,7 +118,6 @@ onMounted(() => {
           "/src/assets/demo/Fin_TK_1.FBX",
           "/src/assets/demo/Fin_TK_2.FBX",
           "/src/assets/demo/Fin_TK_3.FBX",
-          "/src/assets/demo/Fin_TRJCY_1.FBX"
         ].map(item => ({ type: 'fbx', url: item }));
 
         map.addLayer({
@@ -123,7 +143,7 @@ onMounted(() => {
                 type: 'Feature',
                 geometry: {
                   type: 'Point',
-                  coordinates: [119.5512, 32.8478] // 替换为实际坐标
+                  coordinates: [119.5512, 32.8478], // 替换为实际坐标
                 },
                 properties: { icon: 'qh-marker' }
               },
@@ -131,7 +151,7 @@ onMounted(() => {
                 type: 'Feature',
                 geometry: {
                   type: 'Point',
-                  coordinates: [119.55295, 32.84930] 
+                  coordinates: [119.55295, 32.84930], // 替换为实际坐标
                 },
                 properties: { icon: 'qh-marker' }
               },
@@ -139,7 +159,7 @@ onMounted(() => {
                 type: 'Feature',
                 geometry: {
                   type: 'Point',
-                  coordinates: [119.54695, 32.84830] 
+                  coordinates: [119.5493, 32.84830] 
                 },
                 properties: { icon: 'qh-marker' }
               },
@@ -147,10 +167,26 @@ onMounted(() => {
                 type: 'Feature',
                 geometry: {
                   type: 'Point',
-                  coordinates: [119.54595, 32.84730] 
+                  coordinates: [119.55420, 32.84860] 
                 },
                 properties: { icon: 'qh-marker' }
-              }
+              },
+              {
+                type: 'Feature',
+                geometry: {
+                  type: 'Point',
+                  coordinates: [119.54827, 32.84730] 
+                },
+                properties: { icon: 'qh-marker', photo: 'tb01' } // 添加photo属性标识这个点需要显示照片
+              },
+               {
+                type: 'Feature',
+                geometry: {
+                  type: 'Point',
+                  coordinates: [119.55114, 32.84870] 
+                },
+                properties: { icon: 'qh-marker', photo: 'tb02' } // 为这个坐标添加photo属性，值为'tb02'
+              },
             ]
           };
 
@@ -165,7 +201,7 @@ onMounted(() => {
                 "interpolate",
                 ["linear"],
                 ["zoom"],
-                15, 0.5,             
+                15, 0.5,              
                 20, 1.2,            
                 22, 4    
               ],
@@ -178,6 +214,7 @@ onMounted(() => {
             if (e.features && e.features.length > 0) {
               // 获取点击的图标坐标
               const coordinates = e.features[0].geometry.coordinates;
+              const properties = e.features[0].properties;
               
               console.log('点击了图标，坐标:', coordinates);
               
@@ -185,8 +222,9 @@ onMounted(() => {
               if (map.easeTo) {
                 map.easeTo({
                   center: coordinates,
-                  zoom: 18, // 固定的缩放值
-                  duration: 1000 // 动画持续时间（毫秒）
+                  zoom: 20, // 固定的缩放值
+                  duration: 1000, // 动画持续时间（毫秒）
+                   pitch: 55,
                 });
               } else if (map.flyTo) {
                 // 兼容可能的API差异
@@ -195,6 +233,12 @@ onMounted(() => {
                   zoom: 18,
                   duration: 1000
                 });
+              }
+              
+              // 检查是否是需要显示照片的点，并传递照片名称
+              if (properties && properties.photo) {
+                // 延迟显示照片，等待地图缩放完成
+                setTimeout(() => showPhoto(properties.photo), 1000);
               }
               
               console.log('地图缩放到固定值并更改中心点完成');
@@ -241,7 +285,18 @@ onMounted(() => {
 </script>
 
 <template>
-  <div class="map-container" id="map"></div>
+  <div class="map-container">
+    <div id="map"></div>
+    <!-- 修改照片覆盖层，根据currentPhoto动态显示不同照片 -->
+    <div id="photo-overlay" class="photo-overlay">
+      <div class="photo-content">
+        <img :src="`/public/textures/${currentPhoto}.png`" :alt="currentPhoto" class="photo-image">
+        <button class="close-button" @click="hidePhoto">
+          <img src="/public/textures/off.png" alt="关闭" class="close-icon">
+        </button>
+      </div>
+    </div>
+  </div>
 </template>
 
 <style scoped>
@@ -255,5 +310,57 @@ body {
   top: 0;
   bottom: 0;
   width: 100%;
+}
+
+.map-container {
+  position: relative;
+  width: 100%;
+  height: 100vh;
+}
+
+.photo-overlay {
+  display: none; 
+  position: fixed;
+  top: 36%;
+  left: 18%;
+  width: 100%;
+  height: 100%;
+  background-color: transparent;
+  z-index: 1000;
+  justify-content: center;
+  align-items: center;
+}
+
+.photo-content {
+  position: relative;
+  max-width: 80%;
+  max-height: 80%;
+}
+
+.photo-image {
+  max-width: 100%;
+  max-height: 80vh;
+  border-radius: 8px;
+}
+
+.close-button {
+  position: absolute;
+  top: -4%;
+  right: 41%;
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 5px;
+  width: 40px;
+  height: 40px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background-color: transparent;
+}
+
+.close-icon {
+  width: 20px;
+  height: 20px;
 }
 </style>

@@ -80,14 +80,14 @@ onMounted(() => {
         'sky-atmosphere-sun-intensity': 5,
       },
     });
-         const TILESET_URL = "http://192.168.100.199:8000/tileset.json";
-            map.addLayer(
-                {
-                    id: 'tile-3d-layer',
-                    type: "3DTiles",
-                    data: TILESET_URL,
-                }
-            );
+    //      const TILESET_URL = "http://192.168.100.199:8000/tileset.json";
+    //         map.addLayer(
+    //             {
+    //                 id: 'tile-3d-layer',
+    //                 type: "3DTiles",
+    //                 data: TILESET_URL,
+    //             }
+    //         );
     })
 
     map.on('layer.load', function(e) {
